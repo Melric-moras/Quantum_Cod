@@ -23,6 +23,7 @@ export async function requireDuty(user_id: string, checkpost_id: string, at?: Da
     where: {
       user_id,
       checkpost_id,
+      is_active: true,
       shift_start: { lte: target },
       shift_end: { gte: target },
       checkin_at: { not: null },

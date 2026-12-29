@@ -143,12 +143,15 @@ model assignments {
   shift_start   DateTime   @db.Timestamptz(3)
   shift_end     DateTime   @db.Timestamptz(3)
   is_incharge   Boolean    @default(false)
+  is_manual     Boolean    @default(false)
+  is_active     Boolean    @default(true)
   checkin_at    DateTime?  @db.Timestamptz(3)
   user          users      @relation(fields: [user_id], references: [user_id])
   checkpost     checkposts @relation(fields: [checkpost_id], references: [checkpost_id])
 
   @@index([user_id])
   @@index([checkpost_id])
+  @@index([is_active])
 }
 
 model evidence {

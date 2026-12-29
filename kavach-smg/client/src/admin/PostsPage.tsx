@@ -1,5 +1,15 @@
-import type { CheckpostView, Role } from '@shared/types';
-import { Check, CheckCircle2, Copy, FileText, Plus, RefreshCw, UserPlus, X } from 'lucide-react';
+import type { AssignmentOverrideResult, CheckpostView, Role } from '@shared/types';
+import {
+  ArrowLeftRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  FileText,
+  Plus,
+  RefreshCw,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
@@ -79,6 +89,13 @@ export function PostsPage() {
   const [createdCredentials, setCreatedCredentials] = useState<CreatedCredential[]>([]);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
   const [copiedReceipt, setCopiedReceipt] = useState(false);
+
+  // Swap / Leave manual override modal state
+  const [overrideTarget, setOverrideTarget] = useState<StaffAssignment | null>(null);
+  const [overrideNewUserId, setOverrideNewUserId] = useState('');
+  const [overrideReason, setOverrideReason] = useState('');
+  const [overrideSubmitting, setOverrideSubmitting] = useState(false);
+  const [overrideError, setOverrideError] = useState<string | null>(null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -212,6 +229,38 @@ export function PostsPage() {
       setTimeout(() => setCopiedReceipt(false), 2500);
     } catch {
       setActionError('Could not access clipboard. Select and copy the receipt text manually.');
+    }
+  }
+
+  async function handleOverrideSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!overrideTarget || !overrideNewUserId) {
+      setOverrideError('Select a replacement officer.');
+      return;
+    }
+    setOverrideSubmitting(true);
+    setOverrideError(null);
+    setActionNotice(null);
+    setActionError(null);
+
+    try {
+      const res = await api.post<AssignmentOverrideResult>('/api/assignments/override', {
+        assignment_id: overrideTarget.assignment_id,
+        new_user_id: overrideNewUserId,
+        ...(overrideReason.trim() ? { reason: overrideReason.trim() } : {}),
+      });
+      const updatedAssignments = await api.get<StaffAssignment[]>('/api/assignments');
+      setAssignments(updatedAssignments);
+      setOverrideTarget(null);
+      setOverrideNewUserId('');
+      setOverrideReason('');
+      setActionNotice(
+        `Shift updated • ${res.repaired_count} conflicting shift(s) auto-repaired, ${res.untouched_count} schedules untouched${res.warning ? ` (Warning: ${res.warning})` : ''}`
+      );
+    } catch (err) {
+      setOverrideError(err instanceof ApiError ? err.message : 'Failed to override shift');
+    } finally {
+      setOverrideSubmitting(false);
     }
   }
 
@@ -368,6 +417,12 @@ export function PostsPage() {
               posts={posts}
               users={users}
               onAssigned={(created) => setAssignments((prev) => [created, ...prev])}
+              onRosterGenerated={() => {
+                void api
+                  .get<StaffAssignment[]>('/api/assignments')
+                  .then((list) => setAssignments(list))
+                  .catch(() => {});
+              }}
             />
             {assignments.length === 0 ? (
               <Card className="p-6 text-center text-sm text-slate-600">
@@ -376,18 +431,22 @@ export function PostsPage() {
             ) : (
               <Card className="overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[680px] divide-y divide-slate-200 text-left text-xs">
+                  <table className="w-full min-w-[760px] divide-y divide-slate-200 text-left text-xs">
                     <thead className="bg-slate-50 font-semibold uppercase tracking-wide text-slate-600">
                       <tr>
                         <th className="px-4 py-2.5">Officer</th>
                         <th className="px-4 py-2.5">Checkpost</th>
                         <th className="px-4 py-2.5">Shift Window (IST)</th>
+                        <th className="px-4 py-2.5">Type</th>
                         <th className="px-4 py-2.5">Check-in</th>
+                        <th className="px-4 py-2.5 text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 bg-white">
                       {assignments.map((a) => {
                         const officer = usersById[a.user_id];
+                        const isManual = a.is_manual === true;
+                        const isActiveShift = a.is_active !== false;
                         return (
                           <tr key={a.assignment_id} className="hover:bg-slate-50">
                             <td className="px-4 py-2.5">
@@ -407,6 +466,17 @@ export function PostsPage() {
                             </td>
                             <td className="px-4 py-2.5">
                               <span
+                                className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                  isManual
+                                    ? 'border-indigo-300 bg-indigo-50 text-indigo-900'
+                                    : 'border-slate-300 bg-slate-100 text-slate-700'
+                                }`}
+                              >
+                                {isManual ? 'Manual' : 'Auto'}
+                              </span>
+                            </td>
+                            <td className="px-4 py-2.5">
+                              <span
                                 className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                                   a.checkin_at
                                     ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
@@ -415,6 +485,23 @@ export function PostsPage() {
                               >
                                 {a.checkin_at ? formatIST(a.checkin_at) : 'Pending check-in'}
                               </span>
+                            </td>
+                            <td className="px-4 py-2.5 text-right">
+                              {isActiveShift && (
+                                <Button
+                                  variant="secondary"
+                                  onClick={() => {
+                                    setOverrideTarget(a);
+                                    setOverrideNewUserId('');
+                                    setOverrideReason('');
+                                    setOverrideError(null);
+                                  }}
+                                  className="px-2.5 py-1 text-xs"
+                                >
+                                  <ArrowLeftRight className="mr-1 h-3 w-3" aria-hidden="true" />
+                                  Swap / Leave
+                                </Button>
+                              )}
                             </td>
                           </tr>
                         );
@@ -731,6 +818,101 @@ export function PostsPage() {
                 )}
               </Button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {overrideTarget && (
+        <div
+          className="fixed inset-0 z-[1050] flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-[1px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="override-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setOverrideTarget(null);
+          }}
+        >
+          <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white shadow-2xl">
+            <div className="flex items-start justify-between gap-2 border-b border-slate-200 px-5 py-4">
+              <div>
+                <h2 id="override-modal-title" className="text-base font-bold text-slate-900">
+                  Swap / Leave Override
+                </h2>
+                <p className="text-xs text-slate-600">
+                  {overrideTarget.checkpost_name} · {formatIST(overrideTarget.shift_start)} —{' '}
+                  {formatIST(overrideTarget.shift_end)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOverrideTarget(null)}
+                className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                aria-label="Close override dialog"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleOverrideSubmit} className="space-y-4 p-5">
+              {overrideError && (
+                <div
+                  className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+                  role="alert"
+                >
+                  {overrideError}
+                </div>
+              )}
+
+              <p className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                Current officer:{' '}
+                <strong>{usersById[overrideTarget.user_id]?.full_name ?? 'Officer'}</strong>. This
+                slot will be locked as <strong>Manual</strong>, and only conflicting non-manual
+                shifts for the replacement officer will be auto-repaired.
+              </p>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700">Replacement Officer *</span>
+                <select
+                  required
+                  value={overrideNewUserId}
+                  onChange={(e) => setOverrideNewUserId(e.target.value)}
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
+                >
+                  <option value="">Select replacement officer...</option>
+                  {users
+                    .filter(
+                      (u) =>
+                        u.is_active &&
+                        u.role !== 'admin' &&
+                        u.user_id !== overrideTarget.user_id
+                    )
+                    .map((u) => (
+                      <option key={u.user_id} value={u.user_id}>
+                        {u.full_name} ({u.badge_no ?? u.login_id} · {u.role})
+                      </option>
+                    ))}
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700">Reason (optional)</span>
+                <Input
+                  placeholder="e.g. Officer on leave"
+                  value={overrideReason}
+                  onChange={(e) => setOverrideReason(e.target.value)}
+                  className="mt-1 text-xs"
+                />
+              </label>
+
+              <div className="flex justify-end gap-2 pt-1">
+                <Button variant="secondary" onClick={() => setOverrideTarget(null)}>
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={overrideSubmitting || !overrideNewUserId}>
+                  {overrideSubmitting ? 'Updating...' : 'Apply Override'}
+                </Button>
+              </div>
+            </form>
           </div>
         </div>
       )}

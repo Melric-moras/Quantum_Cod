@@ -29,6 +29,35 @@ export type CheckpostPatchBody = Partial<CheckpostCreateBody> & { status?: 'acti
 export type AssignmentBody =
   | { user_id: string; checkpost_id: string; shift_start: string; shift_end: string; is_incharge?: boolean }
   | { action: 'check_in'; assignment_id: string; latitude?: number; longitude?: number };
+export interface AutoScheduleBody {
+  shift_hours?: 4 | 6 | 8 | 12;
+  start_date: string;
+  week_number?: number;
+  replace_auto?: boolean;
+}
+export interface AutoScheduleFairness {
+  min_shifts: number;
+  max_shifts: number;
+  total_slots: number;
+  officers_scheduled: number;
+}
+export interface AutoScheduleResult {
+  created_count: number;
+  week_number: number;
+  shift_hours: number;
+  fairness_summary: AutoScheduleFairness;
+}
+export interface AssignmentOverrideBody {
+  assignment_id: string;
+  new_user_id: string;
+  reason?: string;
+}
+export interface AssignmentOverrideResult {
+  assignment_id: string;
+  repaired_count: number;
+  untouched_count: number;
+  warning?: string;
+}
 export interface Passenger { passenger_name?: string; id_type?: string; id_number?: string }
 export interface DocumentRow {
   doc_type: 'rc' | 'insurance' | 'pollution' | 'permit' | 'licence';

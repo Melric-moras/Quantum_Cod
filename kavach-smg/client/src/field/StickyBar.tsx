@@ -1,8 +1,20 @@
 import type { CustomRule, CustomRuleCategory } from '@shared/types';
-import { BookOpen, HeartPulse, Lock, LogOut, QrCode, Wifi, WifiOff, X } from 'lucide-react';
+import {
+  BookOpen,
+  CalendarClock,
+  Clock,
+  HeartPulse,
+  Lock,
+  LogOut,
+  QrCode,
+  RefreshCw,
+  Wifi,
+  WifiOff,
+  X,
+} from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, api } from '../shared/api';
-import { useAuth } from '../shared/auth';
+import { useAuth, type ActiveAssignment } from '../shared/auth';
 import { formatIST } from '../shared/formatIST';
 import { getQueuedInspections, subscribeQueueChange } from './offline/queue';
 import {
@@ -11,6 +23,63 @@ import {
   type SyncStatus,
 } from './offline/sync';
 import QrModal from './QrModal';
+
+interface OfficerAssignmentRow extends ActiveAssignment {
+  is_manual?: boolean;
+  is_active?: boolean;
+}
+
+const istDateOnlyFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  dateStyle: 'medium',
+});
+
+function formatIstDateOnly(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return istDateOnlyFormatter.format(date);
+}
+
+function formatShiftCountdown(
+  shiftStartIso: string,
+  shiftEndIso: string,
+  nowMs: number
+): { label: string; badgeClass: string } | null {
+  const startMs = new Date(shiftStartIso).getTime();
+  const endMs = new Date(shiftEndIso).getTime();
+  if (Number.isNaN(startMs) || Number.isNaN(endMs)) return null;
+
+  const formatHm = (ms: number) => {
+    const totalMinutes = Math.max(0, Math.ceil(ms / 60_000));
+    const h = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+    const m = String(totalMinutes % 60).padStart(2, '0');
+    return `${h}h ${m}m`;
+  };
+
+  if (nowMs < startMs) {
+    return {
+      label: `Shift starts in ${formatHm(startMs - nowMs)}`,
+      badgeClass: 'border-sky-400/60 bg-sky-500/20 text-sky-200',
+    };
+  }
+  const remainingMs = endMs - nowMs;
+  if (remainingMs <= 0) {
+    return {
+      label: 'Shift ended',
+      badgeClass: 'border-red-400 bg-red-600/35 text-red-100',
+    };
+  }
+  if (remainingMs < 30 * 60_000) {
+    return {
+      label: `Shift ends in ${formatHm(remainingMs)}`,
+      badgeClass: 'border-amber-400 bg-amber-500/30 text-amber-100',
+    };
+  }
+  return {
+    label: `Shift ends in ${formatHm(remainingMs)}`,
+    badgeClass: 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200',
+  };
+}
 
 interface FieldRulesSnapshot {
   cash_limit: number;
@@ -59,8 +128,63 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
   const [rulesSnapshot, setRulesSnapshot] = useState<FieldRulesSnapshot | null>(null);
   const [rulesLoading, setRulesLoading] = useState(false);
   const [rulesError, setRulesError] = useState<string | null>(null);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [scheduleRows, setScheduleRows] = useState<OfficerAssignmentRow[]>([]);
+  const [scheduleLoading, setScheduleLoading] = useState(false);
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [beating, setBeating] = useState(false);
   const [beatStatus, setBeatStatus] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const loadSchedule = useCallback(async () => {
+    setScheduleLoading(true);
+    setScheduleError(null);
+    try {
+      const list = await api.get<OfficerAssignmentRow[]>('/api/assignments');
+      const active = list
+        .filter((s) => s.is_active !== false)
+        .sort((a, b) => new Date(a.shift_start).getTime() - new Date(b.shift_start).getTime());
+      setScheduleRows(active);
+    } catch (err) {
+      setScheduleError(
+        err instanceof ApiError ? err.message : 'Unable to load upcoming schedule right now'
+      );
+    } finally {
+      setScheduleLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!scheduleOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setScheduleOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [scheduleOpen]);
+
+  const countdown = assignment
+    ? formatShiftCountdown(assignment.shift_start, assignment.shift_end, nowMs)
+    : null;
+
+  const upcomingShifts = scheduleRows.filter((s) => new Date(s.shift_end).getTime() >= nowMs);
+  const nextDailyShift =
+    upcomingShifts.find((s) => new Date(s.shift_start).getTime() > nowMs) ??
+    upcomingShifts[0] ??
+    null;
+  const referencePostId = assignment?.checkpost_id ?? upcomingShifts[0]?.checkpost_id ?? null;
+  const nextRotationShift = referencePostId
+    ? (upcomingShifts.find(
+        (s) => s.checkpost_id !== referencePostId && new Date(s.shift_start).getTime() > nowMs
+      ) ?? null)
+    : null;
 
   const loadRules = useCallback(async () => {
     setRulesLoading(true);
@@ -202,6 +326,14 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
               <p className="truncate text-sm font-bold text-white">
                 {assignment?.checkpost_name ?? 'No shift checked in'}
               </p>
+              {countdown && (
+                <span
+                  className={`mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold tabular-nums ${countdown.badgeClass}`}
+                >
+                  <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  {countdown.label}
+                </span>
+              )}
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
@@ -262,6 +394,19 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
               <span className="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-slate-950 tabular-nums">
                 {activeCustomRules.length}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setScheduleOpen(true);
+                setNowMs(Date.now());
+                if (online) void loadSchedule();
+              }}
+              className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-md border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
+            >
+              <CalendarClock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>My Schedule</span>
             </button>
 
             {onOpenTip && (
@@ -445,6 +590,153 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
                 className="w-full rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
               >
                 Close Rules
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {scheduleOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-[1px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="my-schedule-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setScheduleOpen(false);
+          }}
+        >
+          <div className="flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-2xl">
+            <div className="flex items-start justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
+              <div>
+                <h2 id="my-schedule-title" className="text-base font-bold text-slate-900">
+                  My Schedule &amp; Advance Notice
+                </h2>
+                <p className="text-xs text-slate-600">
+                  All times shown in IST (Asia/Kolkata)
+                </p>
+              </div>
+              <div className="flex items-center gap-1">
+                {online && (
+                  <button
+                    type="button"
+                    disabled={scheduleLoading}
+                    onClick={() => void loadSchedule()}
+                    className="rounded-md p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-900 disabled:opacity-50"
+                    aria-label="Refresh schedule"
+                  >
+                    <RefreshCw
+                      className={`h-4 w-4 ${scheduleLoading ? 'animate-spin' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setScheduleOpen(false)}
+                  className="rounded-md p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-900"
+                  aria-label="Close schedule modal"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 space-y-4 overflow-y-auto p-4 text-xs">
+              {scheduleLoading && scheduleRows.length === 0 ? (
+                <p className="py-6 text-center text-slate-600">Loading your upcoming shifts...</p>
+              ) : scheduleError && scheduleRows.length === 0 ? (
+                <div className="rounded-md border border-red-200 bg-red-50 p-3 text-center text-red-800">
+                  {scheduleError}
+                </div>
+              ) : (
+                <>
+                  {/* Card 1: Next Daily Shift */}
+                  <div className="rounded-lg border border-emerald-300 bg-emerald-50/70 p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                      Next Daily Shift
+                    </p>
+                    {nextDailyShift ? (
+                      <div className="mt-1 space-y-0.5">
+                        <p className="text-sm font-bold text-slate-900">
+                          {nextDailyShift.checkpost_name}
+                        </p>
+                        <p className="font-medium text-slate-700">
+                          {formatIST(nextDailyShift.shift_start)} —{' '}
+                          {formatIST(nextDailyShift.shift_end)}
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="mt-1 text-slate-600">No upcoming shift scheduled yet.</p>
+                    )}
+                  </div>
+
+                  {/* Card 2: Next Week's Checkpost Rotation */}
+                  <div className="rounded-lg border border-amber-300 bg-amber-50/70 p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-amber-900">
+                      Next Week&apos;s Checkpost Rotation
+                    </p>
+                    {nextRotationShift ? (
+                      <p className="mt-1 text-xs font-semibold text-slate-900">
+                        Next Week Rotation: Moves to{' '}
+                        <span className="font-bold text-amber-950">
+                          {nextRotationShift.checkpost_name}
+                        </span>{' '}
+                        on {formatIstDateOnly(nextRotationShift.shift_start)}
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-slate-700">
+                        No checkpost rotation scheduled yet beyond your current post.
+                      </p>
+                    )}
+                  </div>
+
+                  <section className="space-y-2">
+                    <p className="font-bold text-slate-900">
+                      All Upcoming Shifts ({upcomingShifts.length})
+                    </p>
+                    {upcomingShifts.length === 0 ? (
+                      <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-slate-600">
+                        No upcoming active shifts assigned.
+                      </p>
+                    ) : (
+                      <ul className="space-y-2">
+                        {upcomingShifts.map((s) => (
+                          <li
+                            key={s.assignment_id}
+                            className="rounded-lg border border-slate-200 bg-white p-3"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-bold text-slate-900">{s.checkpost_name}</span>
+                              <span
+                                className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                  s.is_manual
+                                    ? 'border-indigo-300 bg-indigo-50 text-indigo-900'
+                                    : 'border-slate-300 bg-slate-100 text-slate-700'
+                                }`}
+                              >
+                                {s.is_manual ? 'Manual' : 'Auto'}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-slate-600">
+                              {formatIST(s.shift_start)} — {formatIST(s.shift_end)}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+                </>
+              )}
+            </div>
+
+            <div className="border-t border-slate-200 bg-slate-50 p-3">
+              <button
+                type="button"
+                onClick={() => setScheduleOpen(false)}
+                className="w-full rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              >
+                Close Schedule
               </button>
             </div>
           </div>

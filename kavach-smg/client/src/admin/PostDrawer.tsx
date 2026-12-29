@@ -13,6 +13,8 @@ export interface StaffAssignment {
   shift_start: string;
   shift_end: string;
   is_incharge: boolean;
+  is_manual?: boolean;
+  is_active?: boolean;
   checkin_at: string | null;
 }
 
