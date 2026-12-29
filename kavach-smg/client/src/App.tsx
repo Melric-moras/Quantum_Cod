@@ -14,12 +14,20 @@ function HomeRedirect() {
   return <Navigate to={`/${user.role}`} replace />;
 }
 
+function LoginRoute() {
+  const { user, isAuthenticated } = useAuth();
+  if (isAuthenticated && user) {
+    return <Navigate to={`/${user.role}`} replace />;
+  }
+  return <Login />;
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<LoginRoute />} />
           <Route
             path="/admin/*"
             element={

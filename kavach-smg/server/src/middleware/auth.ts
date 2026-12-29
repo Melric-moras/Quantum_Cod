@@ -19,23 +19,31 @@ export const allow = (...roles: Role[]): RequestHandler => async (req, res, next
   try {
     const header = req.headers.authorization ?? '';
     if (!header.startsWith('Bearer ')) {
-      res.sendStatus(401);
+      res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Authentication required' } });
       return;
     }
-    const token = header.slice(7);
-    const decoded = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] }) as { user_id: string };
+    const token = header.slice(7).trim();
+    if (!token) {
+      res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Authentication required' } });
+      return;
+    }
+    const decoded = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] }) as { user_id?: unknown };
+    if (typeof decoded?.user_id !== 'string') {
+      res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Invalid token' } });
+      return;
+    }
     const user = await db.users.findUnique({ where: { user_id: decoded.user_id } });
     if (!user?.is_active) {
-      res.sendStatus(401);
+      res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'User is inactive or missing' } });
       return;
     }
     if (!roles.includes(user.role)) {
-      res.sendStatus(403);
+      res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Insufficient role permissions' } });
       return;
     }
     req.user = { user_id: user.user_id, role: user.role };
     next();
   } catch {
-    res.sendStatus(401);
+    res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Invalid or expired token' } });
   }
 };
