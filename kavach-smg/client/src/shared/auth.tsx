@@ -34,6 +34,8 @@ interface AuthContextValue {
   login: (login_id: string, password: string) => Promise<AuthUser>;
   logout: () => void;
   isAuthenticated: boolean;
+  authNotice: string | null;
+  clearAuthNotice: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -53,21 +55,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [assignment, setAssignmentState] = useState<ActiveAssignment | null>(() =>
     readJson<ActiveAssignment>(ASSIGNMENT_KEY)
   );
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
 
-  const logout = useCallback(() => {
+  const clearSession = useCallback((notice: string | null) => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     localStorage.removeItem(ASSIGNMENT_KEY);
     setToken(null);
     setUser(null);
     setAssignmentState(null);
+    setAuthNotice(notice);
     disconnectSocket();
   }, []);
 
+  const logout = useCallback(() => {
+    clearSession(null);
+  }, [clearSession]);
+
+  const clearAuthNotice = useCallback(() => {
+    setAuthNotice(null);
+  }, []);
+
   useEffect(() => {
-    setUnauthorizedHandler(logout);
+    setUnauthorizedHandler(() => {
+      clearSession('Your session expired or was invalidated. Please sign in again.');
+    });
     return () => setUnauthorizedHandler(null);
-  }, [logout]);
+  }, [clearSession]);
 
   useEffect(() => {
     if (token) {
@@ -92,6 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(USER_KEY, JSON.stringify(data.user));
     setToken(data.token);
     setUser(data.user);
+    setAuthNotice(null);
     return data.user;
   }, []);
 
@@ -105,6 +120,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         logout,
         isAuthenticated: Boolean(token && user),
+        authNotice,
+        clearAuthNotice,
       }}
     >
       {children}
