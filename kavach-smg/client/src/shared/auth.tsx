@@ -1,0 +1,121 @@
+import type { Role } from '@shared/types';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { api, setUnauthorizedHandler } from './api';
+import { connectSocket, disconnectSocket } from './socket';
+
+const TOKEN_KEY = 'kavach_token';
+const USER_KEY = 'kavach_user';
+const ASSIGNMENT_KEY = 'kavach_assignment';
+
+export interface AuthUser {
+  user_id: string;
+  full_name: string;
+  role: Role;
+  login_id: string;
+}
+
+export interface ActiveAssignment {
+  assignment_id: string;
+  user_id: string;
+  checkpost_id: string;
+  checkpost_name: string;
+  shift_start: string;
+  shift_end: string;
+  is_incharge: boolean;
+  checkin_at: string | null;
+  location_verified?: boolean | null;
+}
+
+interface AuthContextValue {
+  user: AuthUser | null;
+  token: string | null;
+  assignment: ActiveAssignment | null;
+  setAssignment: (assignment: ActiveAssignment | null) => void;
+  login: (login_id: string, password: string) => Promise<AuthUser>;
+  logout: () => void;
+  isAuthenticated: boolean;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+function readJson<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
+  const [user, setUser] = useState<AuthUser | null>(() => readJson<AuthUser>(USER_KEY));
+  const [assignment, setAssignmentState] = useState<ActiveAssignment | null>(() =>
+    readJson<ActiveAssignment>(ASSIGNMENT_KEY)
+  );
+
+  const logout = useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(ASSIGNMENT_KEY);
+    setToken(null);
+    setUser(null);
+    setAssignmentState(null);
+    disconnectSocket();
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(logout);
+    return () => setUnauthorizedHandler(null);
+  }, [logout]);
+
+  useEffect(() => {
+    if (token) {
+      connectSocket(token);
+    } else {
+      disconnectSocket();
+    }
+  }, [token]);
+
+  const setAssignment = useCallback((next: ActiveAssignment | null) => {
+    if (next) {
+      localStorage.setItem(ASSIGNMENT_KEY, JSON.stringify(next));
+    } else {
+      localStorage.removeItem(ASSIGNMENT_KEY);
+    }
+    setAssignmentState(next);
+  }, []);
+
+  const login = useCallback(async (login_id: string, password: string) => {
+    const data = await api.post<{ token: string; user: AuthUser }>('/api/login', { login_id, password });
+    localStorage.setItem(TOKEN_KEY, data.token);
+    localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  }, []);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        assignment,
+        setAssignment,
+        login,
+        logout,
+        isAuthenticated: Boolean(token && user),
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth(): AuthContextValue {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuth must be used inside AuthProvider');
+  }
+  return ctx;
+}
