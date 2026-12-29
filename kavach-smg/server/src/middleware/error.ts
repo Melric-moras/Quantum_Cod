@@ -16,7 +16,7 @@ export class HttpError extends Error {
   }
 }
 
-export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (err instanceof HttpError) {
     res.status(err.status).json({
       error: {
@@ -104,7 +104,11 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     }
   }
 
-  console.error('Unhandled error:', (err as Error)?.message ?? 'unknown');
+  const isAnonymousTipPost =
+    req.method === 'POST' && req.originalUrl.split('?')[0].replace(/\/+$/, '') === '/api/tips';
+  if (!isAnonymousTipPost) {
+    console.error('Unhandled error:', (err as Error)?.message ?? 'unknown');
+  }
   res.status(500).json({
     error: {
       code: 'INTERNAL_ERROR',

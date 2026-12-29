@@ -20,7 +20,15 @@ import { filesRouter } from './services/storage';
 
 export const app = express();
 
+app.disable('x-powered-by');
 app.set('trust proxy', false);
+// Strip proxy IP headers for anonymous tips before any parsing or error handling
+app.post('/api/tips', (req, _res, next) => {
+  for (const h of ['x-forwarded-for', 'x-real-ip', 'forwarded']) {
+    delete req.headers[h];
+  }
+  next();
+});
 app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
 app.use(express.json());
 
