@@ -1,8 +1,14 @@
 import { HeartPulse, Lock, LogOut, QrCode, Wifi, WifiOff } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ApiError, api } from '../shared/api';
 import { useAuth } from '../shared/auth';
 import { formatIST } from '../shared/formatIST';
+import { getQueuedInspections, subscribeQueueChange } from './offline/queue';
+import {
+  startOfflineSyncLoop,
+  subscribeSyncStatus,
+  type SyncStatus,
+} from './offline/sync';
 import QrModal from './QrModal';
 
 export interface StickyBarProps {
@@ -10,14 +16,36 @@ export interface StickyBarProps {
   onOpenTip?: () => void;
 }
 
-export function StickyBar({ queueCount = 0, onOpenTip }: StickyBarProps) {
+export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarProps) {
   const { user, assignment, logout } = useAuth();
   const [online, setOnline] = useState<boolean>(() =>
     typeof navigator === 'undefined' ? true : navigator.onLine
   );
+  const [queueTotal, setQueueTotal] = useState(0);
+  const [queueFailed, setQueueFailed] = useState(0);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>({
+    syncing: false,
+    authRequired: false,
+    message: null,
+  });
   const [qrOpen, setQrOpen] = useState(false);
   const [beating, setBeating] = useState(false);
   const [beatStatus, setBeatStatus] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const refreshQueueCount = useCallback(async () => {
+    if (!user?.user_id) {
+      setQueueTotal(0);
+      setQueueFailed(0);
+      return;
+    }
+    try {
+      const items = await getQueuedInspections(user.user_id);
+      setQueueTotal(items.length);
+      setQueueFailed(items.filter((i) => i.status === 'failed').length);
+    } catch {
+      // IndexedDB unavailable in restricted mode
+    }
+  }, [user?.user_id]);
 
   useEffect(() => {
     const onOnline = () => setOnline(true);
@@ -29,6 +57,25 @@ export function StickyBar({ queueCount = 0, onOpenTip }: StickyBarProps) {
       window.removeEventListener('offline', onOffline);
     };
   }, []);
+
+  useEffect(() => {
+    void refreshQueueCount();
+    const offQueue = subscribeQueueChange(() => {
+      void refreshQueueCount();
+    });
+    const offStatus = subscribeSyncStatus((status) => {
+      setSyncStatus(status);
+    });
+    const stopLoop = user?.user_id ? startOfflineSyncLoop(user.user_id) : () => {};
+
+    return () => {
+      offQueue();
+      offStatus();
+      stopLoop();
+    };
+  }, [user?.user_id, refreshQueueCount]);
+
+  const queueCount = queueCountProp ?? queueTotal;
 
   async function sendHeartbeat() {
     if (!assignment?.checkpost_id) return;
@@ -99,12 +146,15 @@ export function StickyBar({ queueCount = 0, onOpenTip }: StickyBarProps) {
             <div className="flex shrink-0 items-center gap-1.5">
               <span
                 className={`rounded-md border px-2 py-1 text-[11px] font-bold tabular-nums ${
-                  queueCount > 0
-                    ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                    : 'border-slate-700 bg-slate-900 text-slate-300'
+                  queueFailed > 0
+                    ? 'border-red-400 bg-red-600/30 text-red-100'
+                    : queueCount > 0
+                      ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                      : 'border-slate-700 bg-slate-900 text-slate-300'
                 }`}
               >
                 Offline queue: {queueCount}
+                {queueFailed > 0 ? ` (${queueFailed} failed)` : ''}
               </span>
               <button
                 type="button"
@@ -162,6 +212,19 @@ export function StickyBar({ queueCount = 0, onOpenTip }: StickyBarProps) {
               }`}
             >
               {beatStatus.text}
+            </p>
+          )}
+
+          {(syncStatus.syncing || syncStatus.message) && (
+            <p
+              role="status"
+              className={`rounded px-2 py-1 text-[11px] font-medium ${
+                syncStatus.authRequired
+                  ? 'bg-red-900/80 text-red-100'
+                  : 'bg-sky-900/70 text-sky-100'
+              }`}
+            >
+              {syncStatus.syncing ? 'Syncing offline queue...' : syncStatus.message}
             </p>
           )}
         </div>

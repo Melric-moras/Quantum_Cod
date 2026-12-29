@@ -1,6 +1,7 @@
 import type {
   CashGoods,
   DocumentRow,
+  EvidenceFields,
   InspectionBody,
   Movement,
   Passenger,
@@ -24,6 +25,7 @@ import { Input } from '../components/ui/input';
 import { ApiError, api } from '../shared/api';
 import { useAuth } from '../shared/auth';
 import MatchBanner, { type VehicleHistory } from './MatchBanner';
+import { enqueueInspection } from './offline/queue';
 import Receipt, { type ReceiptData } from './Receipt';
 
 const VEHICLE_TYPES: Array<{ value: VehicleType; label: string }> = [
@@ -109,7 +111,7 @@ function mapFieldsToAccordions(fields: string[] | undefined): AccordionKey[] {
 }
 
 export function VehicleForm() {
-  const { assignment } = useAuth();
+  const { user, assignment } = useAuth();
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
 
   const [rules, setRules] = useState<RulesSummary>({
@@ -135,6 +137,8 @@ export function VehicleForm() {
 
   // Photo evidence state
   const [photoId, setPhotoId] = useState<string | null>(null);
+  const [photoBlob, setPhotoBlob] = useState<Blob | null>(null);
+  const [photoFields, setPhotoFields] = useState<EvidenceFields | null>(null);
   const [photoGpsMissing, setPhotoGpsMissing] = useState<boolean>(false);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoUploading, setPhotoUploading] = useState(false);
@@ -211,6 +215,8 @@ export function VehicleForm() {
     setHistory(null);
     setHistoryUnavailable(false);
     setPhotoId(null);
+    setPhotoBlob(null);
+    setPhotoFields(null);
     setPhotoGpsMissing(false);
     if (photoPreview) URL.revokeObjectURL(photoPreview);
     setPhotoPreview(null);
@@ -324,19 +330,36 @@ export function VehicleForm() {
 
     if (photoPreview) URL.revokeObjectURL(photoPreview);
     setPhotoPreview(URL.createObjectURL(file));
-    setPhotoUploading(true);
     setPhotoId(null);
+    setPhotoBlob(file);
 
+    const gps = await readOptionalGps();
+    const capturedAt = new Date().toISOString();
+    const evFields: EvidenceFields = {
+      checkpost_id: assignment.checkpost_id,
+      ...(gps.latitude !== undefined && gps.longitude !== undefined
+        ? { latitude: gps.latitude, longitude: gps.longitude }
+        : {}),
+      captured_at: capturedAt,
+    };
+    setPhotoFields(evFields);
+    setPhotoGpsMissing(gps.latitude === undefined || gps.longitude === undefined);
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setPhotoError(null);
+      return;
+    }
+
+    setPhotoUploading(true);
     try {
-      const gps = await readOptionalGps();
       const formData = new FormData();
       formData.append('photo', file);
-      formData.append('checkpost_id', assignment.checkpost_id);
-      if (gps.latitude !== undefined && gps.longitude !== undefined) {
-        formData.append('latitude', String(gps.latitude));
-        formData.append('longitude', String(gps.longitude));
+      formData.append('checkpost_id', evFields.checkpost_id);
+      if (evFields.latitude !== undefined && evFields.longitude !== undefined) {
+        formData.append('latitude', String(evFields.latitude));
+        formData.append('longitude', String(evFields.longitude));
       }
-      formData.append('captured_at', new Date().toISOString());
+      formData.append('captured_at', capturedAt);
 
       const res = await api.post<{
         photo_id: string;
@@ -346,7 +369,14 @@ export function VehicleForm() {
       setPhotoId(res.photo_id);
       setPhotoGpsMissing(res.gps_missing_flag);
     } catch (err) {
-      setPhotoError(err instanceof ApiError ? err.message : 'Photo upload failed. Retry when online.');
+      if (err instanceof ApiError) {
+        setPhotoError(err.message);
+        setPhotoBlob(null);
+        setPhotoFields(null);
+      } else {
+        // Network error: keep local Blob + photoFields for offline sync upload
+        setPhotoError(null);
+      }
       setPhotoId(null);
     } finally {
       setPhotoUploading(false);
@@ -407,8 +437,82 @@ export function VehicleForm() {
       ...(cleanCashGoods.length ? { cash_goods: cleanCashGoods } : {}),
     };
 
+    const saveToOfflineQueue = async () => {
+      if (!user?.user_id) {
+        setSaveError('Please sign in again before saving offline.');
+        return;
+      }
+      const client_ref = crypto.randomUUID();
+      const device_time = new Date().toISOString();
+      const offlineBody: InspectionBody = {
+        ...body,
+        client_ref,
+        device_time,
+        is_offline: true,
+      };
+      await enqueueInspection({
+        client_ref,
+        user_id: user.user_id,
+        body: offlineBody,
+        ...(photoBlob && !photoId
+          ? {
+              photo: photoBlob,
+              photo_fields: photoFields ?? {
+                checkpost_id: assignment.checkpost_id,
+                captured_at: device_time,
+              },
+            }
+          : {}),
+        ...(photoId ? { photo_id: photoId } : {}),
+        status: 'pending',
+      });
+      setReceipt({
+        inspection_id: client_ref,
+        case_no: null,
+        checkpost_name: assignment.checkpost_name,
+        vehicle_no: plate,
+        vehicle_type: vehicleType,
+        movement,
+        result,
+        reason: result !== 'clear' && reason ? reason : null,
+        inspected_at: device_time,
+        items: cleanCashGoods,
+        warnings: [],
+        is_offline: true,
+      });
+    };
+
     setSaving(true);
     try {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        await saveToOfflineQueue();
+        return;
+      }
+
+      if (photoBlob && !photoId) {
+        // Upload local photo before online POST /api/inspections, or fall back to offline queue
+        try {
+          const evForm = new FormData();
+          evForm.append('photo', photoBlob, photoBlob.type === 'image/png' ? 'evidence.png' : 'evidence.jpg');
+          evForm.append('checkpost_id', photoFields?.checkpost_id ?? assignment.checkpost_id);
+          if (photoFields?.latitude !== undefined && photoFields?.longitude !== undefined) {
+            evForm.append('latitude', String(photoFields.latitude));
+            evForm.append('longitude', String(photoFields.longitude));
+          }
+          if (photoFields?.captured_at) evForm.append('captured_at', photoFields.captured_at);
+          const up = await api.post<{ photo_id: string }>('/api/evidence', evForm);
+          setPhotoId(up.photo_id);
+          body.photo_id = up.photo_id;
+        } catch (upErr) {
+          if (upErr instanceof ApiError) {
+            setSaveError(upErr.message);
+            return;
+          }
+          await saveToOfflineQueue();
+          return;
+        }
+      }
+
       const saved = await api.post<InspectionSaveResponse>('/api/inspections', body);
       setReceipt({
         inspection_id: saved.inspection_id,
@@ -435,7 +539,12 @@ export function VehicleForm() {
           });
         }
       } else {
-        setSaveError('Network error — unable to save inspection right now.');
+        // Network failure -> persist to IndexedDB 'kavach' queue instead of losing record
+        try {
+          await saveToOfflineQueue();
+        } catch {
+          setSaveError('Network error and offline storage failed. Keep this screen open and retry.');
+        }
       }
     } finally {
       setSaving(false);
@@ -465,15 +574,21 @@ export function VehicleForm() {
             <span className="ml-1 text-red-600">* Required</span>
           )}
         </span>
-        {photoId && (
+        {(photoId || photoBlob) && (
           <span
             className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-              photoGpsMissing
-                ? 'bg-amber-100 text-amber-900'
-                : 'bg-emerald-100 text-emerald-900'
+              photoId
+                ? photoGpsMissing
+                  ? 'bg-amber-100 text-amber-900'
+                  : 'bg-emerald-100 text-emerald-900'
+                : 'bg-sky-100 text-sky-900'
             }`}
           >
-            {photoGpsMissing ? 'Uploaded (GPS missing)' : 'Uploaded (GPS locked)'}
+            {photoId
+              ? photoGpsMissing
+                ? 'Uploaded (GPS missing)'
+                : 'Uploaded (GPS locked)'
+              : 'Saved locally (uploads on sync)'}
           </span>
         )}
       </div>
@@ -506,6 +621,8 @@ export function VehicleForm() {
               URL.revokeObjectURL(photoPreview);
               setPhotoPreview(null);
               setPhotoId(null);
+              setPhotoBlob(null);
+              setPhotoFields(null);
               setPhotoGpsMissing(false);
             }}
             className="text-xs font-semibold text-red-700 underline"

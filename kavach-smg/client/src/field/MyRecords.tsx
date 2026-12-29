@@ -1,11 +1,22 @@
 import type { Movement, Result, VehicleType } from '@shared/types';
-import { RefreshCw } from 'lucide-react';
+import { AlertTriangle, Clock, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { ApiError, api } from '../shared/api';
 import { useAuth } from '../shared/auth';
 import { formatIST } from '../shared/formatIST';
+import {
+  getQueuedInspections,
+  subscribeQueueChange,
+  type QueuedInspection,
+} from './offline/queue';
+import {
+  retryFailedItem,
+  subscribeSyncStatus,
+  syncOfflineQueue,
+  type SyncStatus,
+} from './offline/sync';
 
 interface MyInspectionRow {
   inspection_id: string;
@@ -27,10 +38,29 @@ const RESULT_BADGE: Record<Result, string> = {
 };
 
 export function MyRecords() {
-  const { assignment } = useAuth();
+  const { user, assignment } = useAuth();
   const [rows, setRows] = useState<MyInspectionRow[]>([]);
+  const [queued, setQueued] = useState<QueuedInspection[]>([]);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>({
+    syncing: false,
+    authRequired: false,
+    message: null,
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const loadQueue = useCallback(async () => {
+    if (!user?.user_id) {
+      setQueued([]);
+      return;
+    }
+    try {
+      const items = await getQueuedInspections(user.user_id);
+      setQueued(items);
+    } catch {
+      // IndexedDB unavailable
+    }
+  }, [user?.user_id]);
 
   const loadRecords = useCallback(async () => {
     setLoading(true);
@@ -49,11 +79,25 @@ export function MyRecords() {
   }, [assignment?.checkpost_id]);
 
   useEffect(() => {
+    void loadQueue();
     void loadRecords();
-  }, [loadRecords]);
+    const offQueue = subscribeQueueChange(() => {
+      void loadQueue();
+    });
+    const offStatus = subscribeSyncStatus((status) => {
+      setSyncStatus(status);
+      if (!status.syncing && status.message && status.message.includes('Synced')) {
+        void loadRecords();
+      }
+    });
+    return () => {
+      offQueue();
+      offStatus();
+    };
+  }, [loadQueue, loadRecords]);
 
   return (
-    <div className="space-y-3 p-4">
+    <div className="space-y-4 p-4">
       <div className="flex items-center justify-between gap-2">
         <div>
           <h1 className="text-base font-bold text-slate-900">Recent Checkpost Records</h1>
@@ -63,7 +107,10 @@ export function MyRecords() {
         </div>
         <Button
           variant="secondary"
-          onClick={() => void loadRecords()}
+          onClick={() => {
+            void loadQueue();
+            void loadRecords();
+          }}
           disabled={loading}
           className="px-2.5 py-1.5 text-xs"
         >
@@ -71,6 +118,101 @@ export function MyRecords() {
           Refresh
         </Button>
       </div>
+
+      {syncStatus.authRequired && (
+        <div
+          className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-900"
+          role="alert"
+        >
+          {syncStatus.message ?? 'Session expired. Please log in again — your offline queue is intact.'}
+        </div>
+      )}
+
+      {queued.length > 0 && (
+        <section className="space-y-2" aria-labelledby="offline-queue-heading">
+          <div className="flex items-center justify-between gap-2">
+            <h2 id="offline-queue-heading" className="text-sm font-bold text-slate-900">
+              Offline Queue ({queued.length})
+            </h2>
+            {user?.user_id && (
+              <Button
+                variant="secondary"
+                disabled={syncStatus.syncing}
+                onClick={() => void syncOfflineQueue(user.user_id, { includeFailed: true })}
+                className="px-2.5 py-1 text-xs"
+              >
+                {syncStatus.syncing ? 'Syncing...' : 'Sync now'}
+              </Button>
+            )}
+          </div>
+
+          {queued.map((item) => {
+            const failed = item.status === 'failed';
+            return (
+              <Card
+                key={item.client_ref}
+                className={`p-3.5 ${
+                  failed ? 'border-red-400 bg-red-50/80' : 'border-amber-400 bg-amber-50/70'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-mono text-sm font-bold text-slate-900">
+                        {item.body.vehicle_no}
+                      </span>
+                      <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase text-slate-700">
+                        {item.body.result}
+                      </span>
+                      {item.photo && !item.photo_id && (
+                        <span className="text-[10px] font-medium text-slate-600">
+                          · Photo queued
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-slate-600">
+                      Captured: {formatIST(item.body.device_time)}
+                    </p>
+                  </div>
+
+                  <span
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                      failed
+                        ? 'border-red-400 bg-red-100 text-red-900'
+                        : 'border-amber-400 bg-amber-100 text-amber-950'
+                    }`}
+                  >
+                    {failed ? (
+                      <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                    ) : (
+                      <Clock className="h-3 w-3" aria-hidden="true" />
+                    )}
+                    {failed ? 'Sync failed' : 'Pending sync'}
+                  </span>
+                </div>
+
+                {failed && (
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-red-200 pt-2">
+                    <p className="text-xs font-medium text-red-900">
+                      {item.error ?? 'Server rejected this record.'}
+                    </p>
+                    {user?.user_id && (
+                      <Button
+                        variant="danger"
+                        disabled={syncStatus.syncing}
+                        onClick={() => void retryFailedItem(user.user_id, item.client_ref)}
+                        className="px-2.5 py-1 text-xs"
+                      >
+                        Retry
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </Card>
+            );
+          })}
+        </section>
+      )}
 
       {loading ? (
         <Card className="p-6 text-center text-sm text-slate-600">Loading inspections...</Card>
