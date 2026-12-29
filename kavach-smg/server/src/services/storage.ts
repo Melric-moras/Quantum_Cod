@@ -65,13 +65,20 @@ export async function saveEvidence(buf: Buffer, f: EvidenceFields) {
   const file_path = `${randomUUID()}.${isPng ? 'png' : 'jpg'}`;
   await storage.put(file_path, buf);
   const gps_missing_flag = f.latitude == null || f.longitude == null;
+  let capturedAt: Date | null = null;
+  if (f.captured_at) {
+    capturedAt = new Date(f.captured_at);
+    if (Number.isNaN(capturedAt.getTime())) {
+      throw new HttpError(400, 'VALIDATION', 'Invalid captured_at timestamp', ['captured_at']);
+    }
+  }
   return db.evidence.create({
     data: {
       file_path,
       file_hash,
       latitude: gps_missing_flag ? null : f.latitude,
       longitude: gps_missing_flag ? null : f.longitude,
-      captured_at: f.captured_at ? new Date(f.captured_at) : null,
+      captured_at: capturedAt,
       gps_missing_flag,
     },
   });

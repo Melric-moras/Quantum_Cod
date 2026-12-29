@@ -1,10 +1,32 @@
 import { io, type Socket } from 'socket.io-client';
 
-export const socket: Socket = io({
-  autoConnect: false,
-});
+const reconnectListeners = new Set<() => void>();
+let hasConnectedOnce = false;
+
+function createSocketInstance(token = ''): Socket {
+  const s = io({
+    auth: { token },
+    autoConnect: false,
+  });
+
+  s.on('connect', () => {
+    if (hasConnectedOnce) {
+      for (const cb of reconnectListeners) cb();
+    }
+    hasConnectedOnce = true;
+  });
+
+  s.io.on('reconnect', () => {
+    for (const cb of reconnectListeners) cb();
+  });
+
+  return s;
+}
+
+export const socket: Socket = createSocketInstance();
 
 export function connectSocket(token: string): Socket {
+  hasConnectedOnce = false;
   socket.auth = { token };
   if (socket.connected) {
     socket.disconnect();
@@ -14,9 +36,17 @@ export function connectSocket(token: string): Socket {
 }
 
 export function disconnectSocket(): void {
+  hasConnectedOnce = false;
   if (socket.connected) {
     socket.disconnect();
   }
+}
+
+export function onSocketReconnect(listener: () => void): () => void {
+  reconnectListeners.add(listener);
+  return () => {
+    reconnectListeners.delete(listener);
+  };
 }
 
 export function getSocket(): Socket {
