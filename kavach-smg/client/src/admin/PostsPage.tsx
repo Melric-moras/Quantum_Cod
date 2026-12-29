@@ -1,5 +1,5 @@
 import type { CheckpostView, Role } from '@shared/types';
-import { Plus, RefreshCw, UserPlus } from 'lucide-react';
+import { Check, CheckCircle2, Copy, FileText, Plus, RefreshCw, UserPlus, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
@@ -9,7 +9,7 @@ import { formatIST } from '../shared/formatIST';
 import AssignmentForm from './AssignmentForm';
 import { getTaluk } from './MapPage';
 import type { StaffAssignment, StaffUser } from './PostDrawer';
-import PostForm from './PostForm';
+import PostForm, { OFFICER_RANKS } from './PostForm';
 
 const STATUS_BADGE: Record<CheckpostView['status'], { label: string; className: string }> = {
   active: { label: 'Active', className: 'border-emerald-300 bg-emerald-50 text-emerald-900' },
@@ -20,6 +20,36 @@ const STATUS_BADGE: Record<CheckpostView['status'], { label: string; className: 
   closed: { label: 'Closed', className: 'border-slate-300 bg-slate-100 text-slate-700' },
 };
 
+interface CreatedCredential {
+  full_name: string;
+  badge_no: string;
+  rank: string;
+  generated_password: string;
+}
+
+interface CreatedUserResponse extends StaffUser {
+  generated_password: string;
+}
+
+function buildCredentialsReceipt(items: CreatedCredential[]): string {
+  const lines: string[] = [
+    'KAVACH-SMG - Officer Login Credentials',
+    '======================================',
+  ];
+  items.forEach((item, index) => {
+    lines.push(
+      `${index + 1}. Officer Name : ${item.full_name}`,
+      `   Badge No.    : ${item.badge_no}`,
+      `   Rank         : ${item.rank}`,
+      `   Password     : ${item.generated_password}`,
+      ''
+    );
+  });
+  lines.push('--------------------------------------');
+  lines.push('Login requires: Full Name, Badge No., and Password.');
+  return lines.join('\n');
+}
+
 export function PostsPage() {
   const [posts, setPosts] = useState<CheckpostView[]>([]);
   const [users, setUsers] = useState<StaffUser[]>([]);
@@ -28,22 +58,27 @@ export function PostsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
 
   const [editingPost, setEditingPost] = useState<CheckpostView | null>(null);
   const [showPostForm, setShowPostForm] = useState(false);
   const [busyPostId, setBusyPostId] = useState<string | null>(null);
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
 
+  // Upgrade 1: Badge-based officer creation (no manual login_id / password)
   const [showUserForm, setShowUserForm] = useState(false);
   const [newFullName, setNewFullName] = useState('');
-  const [newLoginId, setNewLoginId] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [newRole, setNewRole] = useState<Role>('field');
   const [newBadgeNo, setNewBadgeNo] = useState('');
-  const [newRank, setNewRank] = useState('');
+  const [newRole, setNewRole] = useState<Role>('field');
+  const [newRank, setNewRank] = useState<string>(OFFICER_RANKS[0]);
   const [newPhone, setNewPhone] = useState('');
   const [newStation, setNewStation] = useState('');
   const [userSubmitting, setUserSubmitting] = useState(false);
+
+  // Session credentials receipt
+  const [createdCredentials, setCreatedCredentials] = useState<CreatedCredential[]>([]);
+  const [showReceiptModal, setShowReceiptModal] = useState(false);
+  const [copiedReceipt, setCopiedReceipt] = useState(false);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -89,6 +124,7 @@ export function PostsPage() {
     const nextStatus: 'active' | 'closed' = post.status === 'closed' ? 'active' : 'closed';
     setBusyPostId(post.checkpost_id);
     setActionError(null);
+    setActionNotice(null);
     try {
       const updated = await api.patch<CheckpostView>(`/api/checkposts/${post.checkpost_id}`, {
         status: nextStatus,
@@ -104,6 +140,7 @@ export function PostsPage() {
   async function toggleUserActive(u: StaffUser) {
     setBusyUserId(u.user_id);
     setActionError(null);
+    setActionNotice(null);
     try {
       const updated = await api.patch<StaffUser>(`/api/users/${u.user_id}`, {
         is_active: !u.is_active,
@@ -119,36 +156,62 @@ export function PostsPage() {
   async function handleCreateUser(e: FormEvent) {
     e.preventDefault();
     setActionError(null);
-    if (newPassword.length < 8) {
-      setActionError('Password must be at least 8 characters.');
+    setActionNotice(null);
+
+    if (!newFullName.trim() || !newBadgeNo.trim() || !newRank.trim()) {
+      setActionError('Full Name, Badge No., Role, and Rank are all mandatory.');
       return;
     }
 
     setUserSubmitting(true);
     try {
-      const created = await api.post<StaffUser>('/api/users', {
+      const created = await api.post<CreatedUserResponse>('/api/users', {
         full_name: newFullName.trim(),
-        login_id: newLoginId.trim(),
-        password: newPassword,
+        badge_no: newBadgeNo.trim(),
         role: newRole,
-        ...(newBadgeNo.trim() ? { badge_no: newBadgeNo.trim() } : {}),
-        ...(newRank.trim() ? { rank: newRank.trim() } : {}),
+        rank: newRank,
         ...(newPhone.trim() ? { phone: newPhone.trim() } : {}),
         ...(newStation.trim() ? { station_name: newStation.trim() } : {}),
       });
-      setUsers((prev) => [created, ...prev]);
+      const { generated_password, ...userRow } = created;
+      setUsers((prev) => [userRow, ...prev]);
+      setCreatedCredentials((prev) => [
+        {
+          full_name: userRow.full_name,
+          badge_no: userRow.badge_no ?? userRow.login_id,
+          rank: userRow.rank ?? newRank,
+          generated_password,
+        },
+        ...prev,
+      ]);
+      setActionNotice(
+        `Created ${userRow.full_name} (${userRow.badge_no ?? userRow.login_id}). Temporary 6-char password: ${generated_password} — also added to Credentials Receipt.`
+      );
       setNewFullName('');
-      setNewLoginId('');
-      setNewPassword('');
       setNewBadgeNo('');
-      setNewRank('');
       setNewPhone('');
       setNewStation('');
+      setNewRank(OFFICER_RANKS[0]);
       setShowUserForm(false);
     } catch (err) {
       setActionError(err instanceof ApiError ? err.message : 'Failed to create officer account');
     } finally {
       setUserSubmitting(false);
+    }
+  }
+
+  const receiptText = useMemo(
+    () => buildCredentialsReceipt(createdCredentials),
+    [createdCredentials]
+  );
+
+  async function handleCopyReceipt() {
+    try {
+      await navigator.clipboard.writeText(receiptText);
+      setCopiedReceipt(true);
+      setTimeout(() => setCopiedReceipt(false), 2500);
+    } catch {
+      setActionError('Could not access clipboard. Select and copy the receipt text manually.');
     }
   }
 
@@ -158,7 +221,8 @@ export function PostsPage() {
         <div>
           <h1 className="text-xl font-bold text-slate-900">Checkposts, Officers &amp; Shifts</h1>
           <p className="mt-0.5 text-sm text-slate-600">
-            Configure district checkposts, manage officer accounts, and assign shift duties.
+            Configure district checkposts, create badge-based officer accounts, and assign shift
+            duties.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -184,6 +248,16 @@ export function PostsPage() {
           role="alert"
         >
           {actionError}
+        </div>
+      )}
+
+      {actionNotice && (
+        <div
+          className="flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900"
+          role="status"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+          <span className="font-medium">{actionNotice}</span>
         </div>
       )}
 
@@ -365,42 +439,36 @@ export function PostsPage() {
 
             {showUserForm && (
               <Card className="p-4">
+                <p className="mb-3 text-xs text-slate-600">
+                  Badge No. is automatically used as the login ID. A secure 6-character password
+                  is auto-generated by the server and shown once in the Credentials Receipt.
+                </p>
                 <form onSubmit={handleCreateUser} className="space-y-3">
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     <label className="block">
-                      <span className="text-xs font-semibold text-slate-700">Full name *</span>
+                      <span className="text-xs font-semibold text-slate-700">Full Name *</span>
                       <Input
                         required
+                        placeholder="e.g. Ravi Kumar"
                         value={newFullName}
                         onChange={(e) => setNewFullName(e.target.value)}
                         className="mt-1 text-xs"
                       />
                     </label>
                     <label className="block">
-                      <span className="text-xs font-semibold text-slate-700">Login ID *</span>
+                      <span className="text-xs font-semibold text-slate-700">Badge No. *</span>
                       <Input
                         required
-                        value={newLoginId}
-                        onChange={(e) => setNewLoginId(e.target.value)}
-                        className="mt-1 text-xs"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="text-xs font-semibold text-slate-700">
-                        Password (8+ chars) *
-                      </span>
-                      <Input
-                        required
-                        type="password"
-                        minLength={8}
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        className="mt-1 text-xs"
+                        placeholder="e.g. SMG-204"
+                        value={newBadgeNo}
+                        onChange={(e) => setNewBadgeNo(e.target.value)}
+                        className="mt-1 font-mono text-xs uppercase"
                       />
                     </label>
                     <label className="block">
                       <span className="text-xs font-semibold text-slate-700">Role *</span>
                       <select
+                        required
                         value={newRole}
                         onChange={(e) => setNewRole(e.target.value as Role)}
                         className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
@@ -411,27 +479,24 @@ export function PostsPage() {
                       </select>
                     </label>
                     <label className="block">
-                      <span className="text-xs font-semibold text-slate-700">Rank</span>
-                      <Input
-                        placeholder="e.g. PSI"
+                      <span className="text-xs font-semibold text-slate-700">Rank *</span>
+                      <select
+                        required
                         value={newRank}
                         onChange={(e) => setNewRank(e.target.value)}
-                        className="mt-1 text-xs"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="text-xs font-semibold text-slate-700">Badge No.</span>
-                      <Input
-                        placeholder="e.g. T-105"
-                        value={newBadgeNo}
-                        onChange={(e) => setNewBadgeNo(e.target.value)}
-                        className="mt-1 text-xs"
-                      />
+                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
+                      >
+                        {OFFICER_RANKS.map((rank) => (
+                          <option key={rank} value={rank}>
+                            {rank}
+                          </option>
+                        ))}
+                      </select>
                     </label>
                     <label className="block">
                       <span className="text-xs font-semibold text-slate-700">Station</span>
                       <Input
-                        placeholder="e.g. Kumsi PS"
+                        placeholder="Optional (e.g. Kumsi PS)"
                         value={newStation}
                         onChange={(e) => setNewStation(e.target.value)}
                         className="mt-1 text-xs"
@@ -452,7 +517,7 @@ export function PostsPage() {
                       Cancel
                     </Button>
                     <Button type="submit" disabled={userSubmitting}>
-                      {userSubmitting ? 'Creating...' : 'Create Account'}
+                      {userSubmitting ? 'Creating...' : 'Create Officer & Generate Password'}
                     </Button>
                   </div>
                 </form>
@@ -468,7 +533,7 @@ export function PostsPage() {
                     <thead className="bg-slate-50 font-semibold uppercase tracking-wide text-slate-600">
                       <tr>
                         <th className="px-4 py-2.5">Officer</th>
-                        <th className="px-4 py-2.5">Login ID</th>
+                        <th className="px-4 py-2.5">Badge / Login ID</th>
                         <th className="px-4 py-2.5">Role</th>
                         <th className="px-4 py-2.5">Station</th>
                         <th className="px-4 py-2.5">Status</th>
@@ -482,11 +547,11 @@ export function PostsPage() {
                           <tr key={u.user_id} className="hover:bg-slate-50">
                             <td className="px-4 py-2.5">
                               <p className="font-semibold text-slate-900">{u.full_name}</p>
-                              <p className="text-[11px] text-slate-500">
-                                {[u.rank, u.badge_no].filter(Boolean).join(' · ') || '—'}
-                              </p>
+                              <p className="text-[11px] text-slate-500">{u.rank ?? '—'}</p>
                             </td>
-                            <td className="px-4 py-2.5 font-mono text-slate-700">{u.login_id}</td>
+                            <td className="px-4 py-2.5 font-mono text-slate-700">
+                              {u.badge_no ?? u.login_id}
+                            </td>
                             <td className="px-4 py-2.5 capitalize text-slate-700">{u.role}</td>
                             <td className="px-4 py-2.5 text-slate-600">{u.station_name ?? '—'}</td>
                             <td className="px-4 py-2.5">
@@ -518,6 +583,29 @@ export function PostsPage() {
                 </div>
               </Card>
             )}
+
+            {/* Upgrade 1: Generate Credentials Receipt button below Officer Accounts */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm">
+              <p className="text-xs text-slate-600">
+                Credentials created during this admin session are held in memory only and cleared on
+                refresh.
+              </p>
+              <Button
+                variant={createdCredentials.length > 0 ? 'primary' : 'secondary'}
+                disabled={createdCredentials.length === 0}
+                onClick={() => {
+                  setCopiedReceipt(false);
+                  setShowReceiptModal(true);
+                }}
+                className="text-xs"
+              >
+                <FileText className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                Generate Credentials Receipt
+                <span className="ml-2 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-slate-950 tabular-nums">
+                  {createdCredentials.length}
+                </span>
+              </Button>
+            </div>
           </section>
         </>
       )}
@@ -525,11 +613,13 @@ export function PostsPage() {
       {showPostForm && (
         <PostForm
           initialPost={editingPost}
+          users={users}
+          assignments={assignments}
           onClose={() => {
             setShowPostForm(false);
             setEditingPost(null);
           }}
-          onSaved={(saved) => {
+          onSaved={(saved, summary) => {
             setPosts((prev) => {
               const exists = prev.some((p) => p.checkpost_id === saved.checkpost_id);
               return exists
@@ -538,8 +628,111 @@ export function PostsPage() {
             });
             setShowPostForm(false);
             setEditingPost(null);
+
+            if (summary) {
+              const parts: string[] = [`Saved checkpost "${saved.checkpost_name}".`];
+              if (summary.assignedCount > 0) {
+                parts.push(`Assigned ${summary.assignedCount} officer(s) for a 12-hour shift.`);
+              }
+              if (summary.skippedNames.length > 0) {
+                parts.push(
+                  `Skipped (already have active shift elsewhere): ${summary.skippedNames.join(', ')}.`
+                );
+              }
+              if (summary.failedNames.length > 0) {
+                parts.push(`Failed to assign: ${summary.failedNames.join(', ')}.`);
+              }
+              setActionNotice(parts.join(' '));
+              if (summary.assignedCount > 0) {
+                void api
+                  .get<StaffAssignment[]>('/api/assignments')
+                  .then((list) => setAssignments(list))
+                  .catch(() => {});
+              }
+            }
           }}
         />
+      )}
+
+      {showReceiptModal && (
+        <div
+          className="fixed inset-0 z-[1050] flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-[1px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="credentials-receipt-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowReceiptModal(false);
+          }}
+        >
+          <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white shadow-2xl">
+            <div className="flex items-start justify-between gap-2 border-b border-slate-200 px-5 py-4">
+              <div>
+                <h2 id="credentials-receipt-title" className="text-base font-bold text-slate-900">
+                  Officer Credentials Receipt ({createdCredentials.length})
+                </h2>
+                <p className="text-xs text-slate-600">
+                  Copy and paste cleanly into WhatsApp or Notepad. Passwords are not saved in
+                  plaintext on the server.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowReceiptModal(false)}
+                className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                aria-label="Close credentials receipt"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="max-h-[60vh] overflow-y-auto p-5">
+              <div className="space-y-2.5">
+                {createdCredentials.map((cred, idx) => (
+                  <div
+                    key={`${cred.badge_no}-${idx}`}
+                    className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-slate-900">
+                        {idx + 1}. {cred.full_name}
+                      </span>
+                      <span className="rounded bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+                        {cred.badge_no}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-slate-600">Rank: {cred.rank}</p>
+                    <p className="mt-1 font-mono text-sm font-bold tracking-wider text-slate-950">
+                      Password: {cred.generated_password}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <pre className="mt-4 overflow-x-auto whitespace-pre rounded-lg border border-slate-300 bg-slate-950 p-3 font-mono text-[11px] leading-relaxed text-emerald-200">
+                {receiptText}
+              </pre>
+            </div>
+
+            <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
+              <Button variant="secondary" onClick={() => setShowReceiptModal(false)}>
+                Close
+              </Button>
+              <Button onClick={() => void handleCopyReceipt()}>
+                {copiedReceipt ? (
+                  <>
+                    <Check className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                    Copied!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                    Copy Receipt
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

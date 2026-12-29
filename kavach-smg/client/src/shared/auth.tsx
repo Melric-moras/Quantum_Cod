@@ -31,7 +31,7 @@ interface AuthContextValue {
   token: string | null;
   assignment: ActiveAssignment | null;
   setAssignment: (assignment: ActiveAssignment | null) => void;
-  login: (login_id: string, password: string) => Promise<AuthUser>;
+  login: (full_name: string, badge_no: string, password: string) => Promise<AuthUser>;
   logout: () => void;
   isAuthenticated: boolean;
   authNotice: string | null;
@@ -100,8 +100,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAssignmentState(next);
   }, []);
 
-  const login = useCallback(async (login_id: string, password: string) => {
-    const data = await api.post<{ token: string; user: AuthUser }>('/api/login', { login_id, password });
+  const login = useCallback(async (full_name: string, badge_no: string, password: string) => {
+    const data = await api.post<{ token: string; user: AuthUser }>('/api/login', {
+      full_name,
+      badge_no,
+      password,
+    });
     localStorage.setItem(TOKEN_KEY, data.token);
     localStorage.setItem(USER_KEY, JSON.stringify(data.user));
     setToken(data.token);

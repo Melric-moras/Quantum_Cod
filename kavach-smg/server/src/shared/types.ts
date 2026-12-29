@@ -10,10 +10,12 @@ export type CaseStatus = 'reported' | 'acknowledged' | 'investigating' | 'closed
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected';
 export type TipStatus = 'new' | 'reviewed' | 'actioned';
 
-export interface LoginBody { login_id: string; password: string }
+export interface LoginBody {
+  full_name: string; badge_no?: string; login_id?: string; password: string;
+}
 export interface UserCreateBody {
-  full_name: string; role: Role; login_id: string; password: string;
-  badge_no?: string; rank?: string; phone?: string; station_name?: string;
+  full_name: string; role: Role; badge_no: string; rank: string;
+  phone?: string; station_name?: string;
 }
 export interface UserPatchBody {
   full_name?: string; badge_no?: string; rank?: string; phone?: string;
@@ -59,8 +61,18 @@ export interface Checklist {
 export interface VisitBody {
   qr_token: string; latitude: number; longitude: number; checklist: Checklist; visit_remarks?: string;
 }
+export type CustomRuleCategory = 'prohibited_goods' | 'item_limit' | 'general_rule';
+export interface CustomRule {
+  id: string;
+  category: CustomRuleCategory;
+  title: string;
+  max_limit?: string;
+  description: string;
+  active: boolean;
+}
 export interface RulesPatchBody {
-  cash_limit?: number; goods_limit?: number; photo_required?: boolean; inactive_minutes?: number;
+  cash_limit?: number; goods_limit?: number; photo_required?: boolean;
+  inactive_minutes?: number; custom_rules?: CustomRule[];
 }
 export interface HeartbeatBody { latitude?: number; longitude?: number }
 export type AlertCreateBody =

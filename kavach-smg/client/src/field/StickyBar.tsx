@@ -1,4 +1,5 @@
-import { HeartPulse, Lock, LogOut, QrCode, Wifi, WifiOff } from 'lucide-react';
+import type { CustomRule, CustomRuleCategory } from '@shared/types';
+import { BookOpen, HeartPulse, Lock, LogOut, QrCode, Wifi, WifiOff, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, api } from '../shared/api';
 import { useAuth } from '../shared/auth';
@@ -10,6 +11,31 @@ import {
   type SyncStatus,
 } from './offline/sync';
 import QrModal from './QrModal';
+
+interface FieldRulesSnapshot {
+  cash_limit: number;
+  goods_limit: number;
+  photo_required: boolean;
+  inactive_minutes: number;
+  custom_rules?: CustomRule[];
+}
+
+const RULE_CATEGORY_LABEL: Record<CustomRuleCategory, { label: string; className: string }> = {
+  prohibited_goods: {
+    label: 'Prohibited Goods',
+    className: 'border-red-300 bg-red-50 text-red-900',
+  },
+  item_limit: {
+    label: 'Item Max Limit',
+    className: 'border-amber-300 bg-amber-50 text-amber-950',
+  },
+  general_rule: {
+    label: 'General Rule',
+    className: 'border-sky-300 bg-sky-50 text-sky-900',
+  },
+};
+
+const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 
 export interface StickyBarProps {
   queueCount?: number;
@@ -29,8 +55,43 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
     message: null,
   });
   const [qrOpen, setQrOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [rulesSnapshot, setRulesSnapshot] = useState<FieldRulesSnapshot | null>(null);
+  const [rulesLoading, setRulesLoading] = useState(false);
+  const [rulesError, setRulesError] = useState<string | null>(null);
   const [beating, setBeating] = useState(false);
   const [beatStatus, setBeatStatus] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const loadRules = useCallback(async () => {
+    setRulesLoading(true);
+    setRulesError(null);
+    try {
+      const data = await api.get<FieldRulesSnapshot>('/api/rules');
+      setRulesSnapshot(data);
+    } catch (err) {
+      setRulesError(err instanceof ApiError ? err.message : 'Unable to load rules right now');
+    } finally {
+      setRulesLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadRules();
+  }, [loadRules]);
+
+  useEffect(() => {
+    if (!rulesOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setRulesOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [rulesOpen]);
+
+  const activeCustomRules = (rulesSnapshot?.custom_rules ?? []).filter((r) => r.active);
+  const prohibitedRules = activeCustomRules.filter((r) => r.category === 'prohibited_goods');
+  const itemLimitRules = activeCustomRules.filter((r) => r.category === 'item_limit');
+  const generalRules = activeCustomRules.filter((r) => r.category === 'general_rule');
 
   const refreshQueueCount = useCallback(async () => {
     if (!user?.user_id) {
@@ -188,6 +249,21 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
               Show QR
             </button>
 
+            <button
+              type="button"
+              onClick={() => {
+                setRulesOpen(true);
+                if (online) void loadRules();
+              }}
+              className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-md border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
+            >
+              <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Rules</span>
+              <span className="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-slate-950 tabular-nums">
+                {activeCustomRules.length}
+              </span>
+            </button>
+
             {onOpenTip && (
               <button
                 type="button"
@@ -236,6 +312,143 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
           checkpost_name={assignment.checkpost_name}
           onClose={() => setQrOpen(false)}
         />
+      )}
+
+      {rulesOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-[1px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="active-rules-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setRulesOpen(false);
+          }}
+        >
+          <div className="flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-2xl">
+            <div className="flex items-start justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
+              <div>
+                <h2 id="active-rules-title" className="text-base font-bold text-slate-900">
+                  Active Checkpost Rules
+                </h2>
+                <p className="text-xs text-slate-600">
+                  Advisory thresholds &amp; enforcement guidelines from Admin
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRulesOpen(false)}
+                className="rounded-md p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-900"
+                aria-label="Close rules drawer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-4 overflow-y-auto p-4 text-xs">
+              {rulesLoading && !rulesSnapshot ? (
+                <p className="py-6 text-center text-slate-600">Loading active rules...</p>
+              ) : rulesError && !rulesSnapshot ? (
+                <div className="rounded-md border border-red-200 bg-red-50 p-3 text-center text-red-800">
+                  {rulesError}
+                </div>
+              ) : rulesSnapshot ? (
+                <>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                      <p className="text-slate-500">Cash limit</p>
+                      <p className="mt-0.5 font-mono text-base font-bold text-slate-900">
+                        ₹{inr.format(rulesSnapshot.cash_limit)}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                      <p className="text-slate-500">Goods limit</p>
+                      <p className="mt-0.5 font-mono text-base font-bold text-slate-900">
+                        ₹{inr.format(rulesSnapshot.goods_limit)}
+                      </p>
+                    </div>
+                    <div className="col-span-2 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                      <span className="text-slate-600">Photo required for clear checks</span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          rulesSnapshot.photo_required
+                            ? 'bg-emerald-100 text-emerald-900'
+                            : 'bg-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {rulesSnapshot.photo_required ? 'ON' : 'OFF'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {activeCustomRules.length === 0 ? (
+                    <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-slate-600">
+                      No custom prohibited goods, item limits, or general rules are active right
+                      now.
+                    </p>
+                  ) : (
+                    <div className="space-y-4">
+                      {[
+                        { key: 'prohibited_goods' as const, items: prohibitedRules },
+                        { key: 'item_limit' as const, items: itemLimitRules },
+                        { key: 'general_rule' as const, items: generalRules },
+                      ]
+                        .filter((g) => g.items.length > 0)
+                        .map((group) => {
+                          const meta = RULE_CATEGORY_LABEL[group.key];
+                          return (
+                            <section key={group.key} className="space-y-2">
+                              <span
+                                className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${meta.className}`}
+                              >
+                                {meta.label} ({group.items.length})
+                              </span>
+                              <ul className="space-y-2">
+                                {group.items.map((rule) => (
+                                  <li
+                                    key={rule.id}
+                                    className="rounded-lg border border-slate-200 bg-white p-3"
+                                  >
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                      <p className="font-bold text-slate-900">{rule.title}</p>
+                                      {rule.max_limit && (
+                                        <span className="rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-950">
+                                          Max: {rule.max_limit}
+                                        </span>
+                                      )}
+                                    </div>
+                                    {rule.description && (
+                                      <p className="mt-1 leading-relaxed text-slate-600">
+                                        {rule.description}
+                                      </p>
+                                    )}
+                                  </li>
+                                ))}
+                              </ul>
+                            </section>
+                          );
+                        })}
+                    </div>
+                  )}
+
+                  <p className="rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-[11px] text-sky-950">
+                    Thresholds are advisory guidance. Confirm every hold or seizure based on
+                    verified facts on the ground.
+                  </p>
+                </>
+              ) : null}
+            </div>
+
+            <div className="border-t border-slate-200 bg-slate-50 p-3">
+              <button
+                type="button"
+                onClick={() => setRulesOpen(false)}
+                className="w-full rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              >
+                Close Rules
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </>
   );

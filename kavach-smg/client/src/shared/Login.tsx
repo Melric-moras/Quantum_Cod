@@ -9,7 +9,8 @@ import { useAuth } from './auth';
 export function Login() {
   const { login, authNotice, clearAuthNotice } = useAuth();
   const navigate = useNavigate();
-  const [loginId, setLoginId] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [badgeNo, setBadgeNo] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -20,7 +21,7 @@ export function Login() {
     clearAuthNotice();
     setSubmitting(true);
     try {
-      const user = await login(loginId.trim(), password);
+      const user = await login(fullName.trim(), badgeNo.trim(), password);
       navigate(`/${user.role}`, { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
@@ -37,7 +38,9 @@ export function Login() {
     <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4">
       <Card className="w-full max-w-sm p-6">
         <div className="border-b border-slate-100 pb-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Shivamogga District</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Shivamogga District
+          </p>
           <h1 className="mt-1 text-xl font-bold text-slate-900">KAVACH-SMG</h1>
           <p className="mt-0.5 text-sm text-slate-600">Election Check Post GIS Monitoring</p>
         </div>
@@ -53,15 +56,28 @@ export function Login() {
           )}
 
           <label className="block">
-            <span className="text-sm font-medium text-slate-700">Login ID</span>
+            <span className="text-sm font-medium text-slate-700">Full Name</span>
+            <Input
+              type="text"
+              required
+              autoComplete="name"
+              placeholder="e.g. Test SP"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="mt-1"
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-sm font-medium text-slate-700">Badge No. (or Admin ID)</span>
             <Input
               type="text"
               required
               autoComplete="username"
-              placeholder="e.g. admin_sp"
-              value={loginId}
-              onChange={(e) => setLoginId(e.target.value)}
-              className="mt-1"
+              placeholder="e.g. SMG-204 or admin_sp"
+              value={badgeNo}
+              onChange={(e) => setBadgeNo(e.target.value)}
+              className="mt-1 font-mono"
             />
           </label>
 

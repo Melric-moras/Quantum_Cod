@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { Router } from 'express';
 import { z } from 'zod';
@@ -8,6 +9,28 @@ import { audit } from '../services/audit';
 
 // Mounted at /api/users in app.ts
 const router = Router();
+
+// Excludes ambiguous characters: 0, O, 1, I, l
+const PASSWORD_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+
+function generateSixCharPassword(): string {
+  const maxValid = 256 - (256 % PASSWORD_ALPHABET.length);
+  let out = '';
+  while (out.length < 6) {
+    const bytes = randomBytes(12);
+    for (const b of bytes) {
+      if (b < maxValid) {
+        out += PASSWORD_ALPHABET[b % PASSWORD_ALPHABET.length];
+        if (out.length === 6) break;
+      }
+    }
+  }
+  return out;
+}
+
+function normaliseBadge(raw: string): string {
+  return raw.trim().toUpperCase().replace(/\s+/g, '');
+}
 
 const userSelect = {
   user_id: true,
@@ -24,11 +47,9 @@ const userSelect = {
 const createUserSchema = z
   .object({
     full_name: z.string().trim().min(1, 'full_name is required'),
+    badge_no: z.string().trim().min(1, 'badge_no is required'),
     role: z.enum(['admin', 'field', 'checking']),
-    login_id: z.string().trim().min(1, 'login_id is required'),
-    password: z.string().min(8, 'password must be at least 8 characters'),
-    badge_no: z.string().trim().optional(),
-    rank: z.string().trim().optional(),
+    rank: z.string().trim().min(1, 'rank is required'),
     phone: z.string().trim().optional(),
     station_name: z.string().trim().optional(),
   })
@@ -37,12 +58,12 @@ const createUserSchema = z
 const patchUserSchema = z
   .object({
     full_name: z.string().trim().min(1, 'full_name cannot be empty').optional(),
-    badge_no: z.string().trim().optional(),
+    badge_no: z.string().trim().min(1, 'badge_no cannot be empty').optional(),
     rank: z.string().trim().optional(),
     phone: z.string().trim().optional(),
     station_name: z.string().trim().optional(),
     role: z.enum(['admin', 'field', 'checking']).optional(),
-    password: z.string().min(8, 'password must be at least 8 characters').optional(),
+    password: z.string().min(6, 'password must be at least 6 characters').optional(),
     is_active: z.boolean().optional(),
   })
   .strict();
@@ -62,20 +83,40 @@ router.get('/', allow('admin'), async (_req, res, next) => {
 router.post('/', allow('admin'), async (req, res, next) => {
   try {
     const body = createUserSchema.parse(req.body);
-    const existing = await db.users.findUnique({ where: { login_id: body.login_id } });
-    if (existing) {
-      throw new HttpError(409, 'CONFLICT', 'login_id already exists', ['login_id']);
+    const normalisedBadge = normaliseBadge(body.badge_no);
+    if (!normalisedBadge) {
+      throw new HttpError(400, 'VALIDATION', 'badge_no is required', ['badge_no']);
     }
 
-    const password_hash = await bcrypt.hash(body.password, 10);
+    const existing = await db.users.findFirst({
+      where: {
+        OR: [
+          { login_id: { equals: normalisedBadge, mode: 'insensitive' } },
+          { badge_no: { equals: normalisedBadge, mode: 'insensitive' } },
+        ],
+      },
+      select: { user_id: true },
+    });
+    if (existing) {
+      throw new HttpError(
+        409,
+        'CONFLICT',
+        'An officer with this badge number / login ID already exists',
+        ['badge_no']
+      );
+    }
+
+    const generated_password = generateSixCharPassword();
+    const password_hash = await bcrypt.hash(generated_password, 10);
+
     const user = await db.users.create({
       data: {
         full_name: body.full_name,
         role: body.role,
-        login_id: body.login_id,
+        login_id: normalisedBadge,
+        badge_no: normalisedBadge,
+        rank: body.rank,
         password_hash,
-        badge_no: body.badge_no || null,
-        rank: body.rank || null,
         phone: body.phone || null,
         station_name: body.station_name || null,
       },
@@ -84,10 +125,16 @@ router.post('/', allow('admin'), async (req, res, next) => {
 
     await audit(req.user!.user_id, req.user!.role, 'user_created', 'users', user.user_id, {
       login_id: user.login_id,
+      badge_no: user.badge_no,
+      rank: user.rank,
       role: user.role,
     });
 
-    res.status(201).json(user);
+    // Return generated_password ONCE on creation; never stored in plaintext
+    res.status(201).json({
+      ...user,
+      generated_password,
+    });
   } catch (err) {
     next(err);
   }
@@ -105,7 +152,7 @@ router.patch('/:user_id', allow('admin'), async (req, res, next) => {
 
     const data: Record<string, unknown> = {};
     if (body.full_name !== undefined) data.full_name = body.full_name;
-    if (body.badge_no !== undefined) data.badge_no = body.badge_no || null;
+    if (body.badge_no !== undefined) data.badge_no = normaliseBadge(body.badge_no);
     if (body.rank !== undefined) data.rank = body.rank || null;
     if (body.phone !== undefined) data.phone = body.phone || null;
     if (body.station_name !== undefined) data.station_name = body.station_name || null;
