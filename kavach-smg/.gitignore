@@ -1,0 +1,27 @@
+@'
+# Dependencies
+node_modules/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Uploaded evidence photos
+server/uploads/
+
+# Logs
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+'@ | Set-Content -Path "kavach-smg/.gitignore" -Encoding ascii
