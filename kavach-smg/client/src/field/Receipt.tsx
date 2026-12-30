@@ -23,6 +23,7 @@ export interface ReceiptData {
 const WARNING_LABELS: Record<string, string> = {
   no_entry_record: 'No entry record in last 24 h (advisory)',
   destination_mismatch: 'Destination differs from latest 24 h record (advisory)',
+  route_deviation: 'Route deviation detected compared to earlier entry declaration (advisory)',
   over_cash_limit: 'Cash exceeds configured rule limit (advisory)',
   over_goods_limit: 'Goods value exceeds configured rule limit (advisory)',
 };
@@ -38,7 +39,7 @@ export function Receipt({ receipt, onNewCheck }: ReceiptProps) {
   const resultColor =
     receipt.result === 'seized'
       ? 'border-red-400 bg-red-50 text-red-900'
-      : receipt.result === 'hold'
+      : receipt.result === 'emergency' || receipt.result === 'hold'
         ? 'border-amber-400 bg-amber-50 text-amber-950'
         : 'border-emerald-400 bg-emerald-50 text-emerald-950';
 
@@ -137,6 +138,25 @@ export function Receipt({ receipt, onNewCheck }: ReceiptProps) {
           </ul>
         </div>
       )}
+
+      {receipt.warnings &&
+        (receipt.warnings.includes('route_deviation') ||
+          receipt.warnings.includes('destination_mismatch')) && (
+          <div
+            role="alert"
+            className="mt-4 rounded-lg border-2 border-red-500 bg-red-50 p-3.5 text-xs text-red-950"
+          >
+            <p className="flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-wide text-red-900">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
+              Suspicious Route Deviation
+            </p>
+            <p className="mt-1 leading-relaxed text-red-900">
+              This vehicle&apos;s declared route conflicts with its earlier checkpost entry record
+              in the last 24 hours. Recommend quick officer investigation and verification of
+              travel purpose.
+            </p>
+          </div>
+        )}
 
       {receipt.warnings && receipt.warnings.length > 0 && (
         <div className="mt-4 space-y-1.5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">

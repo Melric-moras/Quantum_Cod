@@ -4,10 +4,10 @@ import {
   CalendarClock,
   Clock,
   HeartPulse,
-  Lock,
   LogOut,
   QrCode,
   RefreshCw,
+  ShieldAlert,
   Wifi,
   WifiOff,
   X,
@@ -349,6 +349,18 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
                 Offline queue: {queueCount}
                 {queueFailed > 0 ? ` (${queueFailed} failed)` : ''}
               </span>
+              {onOpenTip && (
+                <button
+                  type="button"
+                  disabled={!online}
+                  onClick={onOpenTip}
+                  title="Report privately"
+                  aria-label="Report privately"
+                  className="rounded-md border border-slate-700 bg-slate-900 p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={logout}
@@ -408,19 +420,6 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
               <CalendarClock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>My Schedule</span>
             </button>
-
-            {onOpenTip && (
-              <button
-                type="button"
-                disabled={!online}
-                onClick={onOpenTip}
-                title={online ? 'Submit anonymous tip' : 'Disabled while offline'}
-                className="inline-flex min-h-[36px] items-center justify-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-2 py-1.5 text-[11px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span className="hidden sm:inline">Report privately</span>
-              </button>
-            )}
           </div>
 
           {beatStatus && (

@@ -81,6 +81,7 @@ interface CaseWithRelations {
     result: Result;
     remarks: string | null;
     photo_id: string | null;
+    extra_photo_ids: string[];
     client_ref: string | null;
     device_time: Date | null;
     is_offline: boolean;
@@ -134,9 +135,32 @@ function appendActionNote(
   return existing ? `${existing}\n${line}` : line;
 }
 
-async function formatCase(c: CaseWithRelations) {
+async function loadExtraPhotoUrlMap(ids: string[]): Promise<Map<string, string>> {
+  const unique = Array.from(new Set(ids));
+  const map = new Map<string, string>();
+  if (unique.length === 0) return map;
+
+  const evidenceRows = await db.evidence.findMany({
+    where: { photo_id: { in: unique } },
+    select: { photo_id: true, file_path: true },
+  });
+  await Promise.all(
+    evidenceRows.map(async (ev) => {
+      const url = await getPhotoUrl(ev);
+      if (url) map.set(ev.photo_id, url);
+    })
+  );
+  return map;
+}
+
+async function formatCase(c: CaseWithRelations, extraUrlMap?: Map<string, string>) {
   const insp = c.inspection;
   const photo_url = await getPhotoUrl(insp.photo);
+  const extraIds = insp.extra_photo_ids ?? [];
+  const resolvedMap = extraUrlMap ?? (await loadExtraPhotoUrlMap(extraIds));
+  const extra_photo_urls = extraIds
+    .map((id) => resolvedMap.get(id))
+    .filter((u): u is string => Boolean(u));
 
   return {
     case_no: c.case_no,
@@ -172,6 +196,8 @@ async function formatCase(c: CaseWithRelations) {
       remarks: insp.remarks,
       photo_id: insp.photo_id,
       photo_url,
+      extra_photo_ids: extraIds,
+      extra_photo_urls,
       gps_missing_flag: insp.photo?.gps_missing_flag ?? null,
       client_ref: insp.client_ref,
       device_time: insp.device_time ? insp.device_time.toISOString() : null,
@@ -239,7 +265,9 @@ router.get('/', allow('admin', 'field'), async (req, res, next) => {
       orderBy: { case_no: 'desc' },
     });
 
-    const formatted = await Promise.all(rows.map((c) => formatCase(c)));
+    const allExtraIds = rows.flatMap((c) => c.inspection.extra_photo_ids ?? []);
+    const extraUrlMap = await loadExtraPhotoUrlMap(allExtraIds);
+    const formatted = await Promise.all(rows.map((c) => formatCase(c, extraUrlMap)));
     res.json(formatted);
   } catch (err) {
     next(err);
@@ -266,11 +294,15 @@ router.post('/', allow('field'), async (req, res, next) => {
 
     await requireDuty(req.user!.user_id, inspection.checkpost_id);
 
-    if (inspection.result !== 'hold' && inspection.result !== 'seized') {
+    if (
+      inspection.result !== 'hold' &&
+      inspection.result !== 'emergency' &&
+      inspection.result !== 'seized'
+    ) {
       throw new HttpError(
         400,
         'VALIDATION',
-        'A case can only be created for a hold or seized inspection',
+        'A case can only be created for an emergency, hold, or seized inspection',
         ['inspection_id']
       );
     }

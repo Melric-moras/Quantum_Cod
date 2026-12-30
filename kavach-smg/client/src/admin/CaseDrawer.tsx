@@ -65,6 +65,8 @@ export interface CaseInspectionDetail {
   remarks: string | null;
   photo_id: string | null;
   photo_url: string | null;
+  extra_photo_ids?: string[];
+  extra_photo_urls?: string[];
   gps_missing_flag: boolean | null;
   client_ref: string | null;
   device_time: string | null;
@@ -129,7 +131,7 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [previewPhoto, setPreviewPhoto] = useState(false);
+  const [previewPhotoUrl, setPreviewPhotoUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (!caseRow) return;
@@ -138,24 +140,31 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
     setNoteText('');
     setError(null);
     setNotice(null);
-    setPreviewPhoto(false);
+    setPreviewPhotoUrl(null);
   }, [caseRow]);
 
   useEffect(() => {
     if (!caseRow) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (previewPhoto) setPreviewPhoto(false);
+        if (previewPhotoUrl) setPreviewPhotoUrl(null);
         else onClose();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [caseRow, onClose, previewPhoto]);
+  }, [caseRow, onClose, previewPhotoUrl]);
 
   if (!caseRow) return null;
 
   const insp = caseRow.inspection;
+  const evidencePhotos: Array<{ label: string; url: string }> = [
+    ...(insp.photo_url ? [{ label: 'Primary Photo', url: insp.photo_url }] : []),
+    ...(insp.extra_photo_urls ?? []).map((url, idx) => ({
+      label: `Additional Photo ${idx + 1}`,
+      url,
+    })),
+  ];
   const approvalMeta = APPROVAL_BADGE[caseRow.approval_status];
   const noteEntries = parseNoteEntries(caseRow.action_note);
   const activeOfficers = officers.filter((u) => u.is_active);
@@ -214,7 +223,9 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
                 className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase ${
                   insp.result === 'seized'
                     ? 'border-red-300 bg-red-50 text-red-900'
-                    : 'border-amber-300 bg-amber-50 text-amber-950'
+                    : insp.result === 'emergency' || insp.result === 'hold'
+                      ? 'border-amber-400 bg-amber-50 text-amber-950'
+                      : 'border-emerald-300 bg-emerald-50 text-emerald-900'
                 }`}
               >
                 {insp.result}
@@ -392,21 +403,41 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
             </div>
           </section>
 
-          {/* Evidence photo */}
+          {/* Evidence photos */}
           <section className="space-y-2">
-            <h3 className="text-sm font-bold text-slate-900">Evidence Photo</h3>
-            {insp.photo_url ? (
-              <button
-                type="button"
-                onClick={() => setPreviewPhoto(true)}
-                className="block w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
+            <h3 className="text-sm font-bold text-slate-900">
+              Evidence Photos ({evidencePhotos.length})
+            </h3>
+            {evidencePhotos.length > 0 ? (
+              <div
+                className={
+                  evidencePhotos.length === 1
+                    ? 'space-y-2'
+                    : 'grid grid-cols-2 gap-2.5 sm:grid-cols-3'
+                }
               >
-                <img
-                  src={insp.photo_url}
-                  alt={`Evidence for ${insp.vehicle_no}`}
-                  className="max-h-64 w-full object-contain"
-                />
-              </button>
+                {evidencePhotos.map((photo, idx) => (
+                  <button
+                    key={`${photo.url}-${idx}`}
+                    type="button"
+                    onClick={() => setPreviewPhotoUrl(photo.url)}
+                    className="block w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100 text-left hover:border-slate-400"
+                  >
+                    <img
+                      src={photo.url}
+                      alt={`${photo.label} for ${insp.vehicle_no}`}
+                      className={
+                        evidencePhotos.length === 1
+                          ? 'max-h-64 w-full object-contain'
+                          : 'h-36 w-full object-cover'
+                      }
+                    />
+                    <span className="block border-t border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600">
+                      {photo.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
             ) : (
               <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-slate-500">
                 No evidence photo attached.
@@ -672,27 +703,27 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
         </div>
       </aside>
 
-      {previewPhoto && insp.photo_url && (
+      {previewPhotoUrl && (
         <div
           className="fixed inset-0 z-[1100] flex items-center justify-center bg-slate-950/85 p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Full-size evidence photo"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setPreviewPhoto(false);
+            if (e.target === e.currentTarget) setPreviewPhotoUrl(null);
           }}
         >
           <div className="relative max-h-[92vh] max-w-4xl rounded-xl bg-white p-2 shadow-2xl">
             <button
               type="button"
-              onClick={() => setPreviewPhoto(false)}
+              onClick={() => setPreviewPhotoUrl(null)}
               className="absolute right-3 top-3 rounded-full bg-slate-900/80 p-1.5 text-white hover:bg-slate-900"
               aria-label="Close photo preview"
             >
               <X className="h-4 w-4" />
             </button>
             <img
-              src={insp.photo_url}
+              src={previewPhotoUrl}
               alt={`Evidence photo for ${insp.vehicle_no}`}
               className="max-h-[85vh] w-auto rounded-lg object-contain"
             />

@@ -45,7 +45,7 @@ export function FieldRoutes() {
           <Route
             index
             element={
-              <div className="space-y-4 p-4">
+              <div className="flex flex-col gap-3 p-3">
                 <StartDuty />
                 <VehicleForm />
               </div>

@@ -84,7 +84,11 @@ export function LookoutBroadcaster() {
       ]);
       setPosts(postList);
       setUsers(userList);
-      setInspections(inspList.filter((i) => i.result === 'hold' || i.result === 'seized'));
+      setInspections(
+        inspList.filter(
+          (i) => i.result === 'emergency' || i.result === 'seized' || i.result === 'hold'
+        )
+      );
       setAlerts(alertList);
       setMessages(msgList);
     } catch (err) {
@@ -138,7 +142,7 @@ export function LookoutBroadcaster() {
     setFormSuccess(null);
 
     if (!inspectionId) {
-      setFormError('Select a hold or seized inspection.');
+      setFormError('Select an emergency or seized inspection.');
       return;
     }
     if (targetPosts.length === 0) {
@@ -178,8 +182,8 @@ export function LookoutBroadcaster() {
         <div>
           <h1 className="text-xl font-bold text-slate-900">Lookout Alerts &amp; Messages</h1>
           <p className="mt-0.5 text-sm text-slate-600">
-            Broadcast BOLO lookouts for held/seized vehicles, send operational advisories, and track
-            per-post acknowledgement.
+            Broadcast BOLO lookouts for emergency/seized vehicles, send operational advisories, and
+            track per-post acknowledgement.
           </p>
         </div>
         <Button variant="secondary" onClick={() => void loadAll()} disabled={loading}>
@@ -208,8 +212,8 @@ export function LookoutBroadcaster() {
                   Broadcast Lookout (BOLO) Alert
                 </h2>
                 <p className="text-xs text-slate-600">
-                  Copies vehicle number and reason from the selected hold/seized inspection. Emits
-                  instantly over Socket.IO.
+                  Copies vehicle number and reason from the selected emergency/seized inspection.
+                  Emits instantly over Socket.IO.
                 </p>
               </div>
 
@@ -234,7 +238,7 @@ export function LookoutBroadcaster() {
 
                 <label className="block">
                   <span className="text-xs font-semibold text-slate-700">
-                    Hold or Seized Inspection *
+                    Emergency or Seized Inspection *
                   </span>
                   <select
                     required

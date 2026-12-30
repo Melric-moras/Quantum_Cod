@@ -43,6 +43,7 @@ enum Movement {
 enum InspectionResult {
   clear
   hold
+  emergency
   seized
 }
 enum DocType {
@@ -51,6 +52,7 @@ enum DocType {
   pollution
   permit
   licence
+  aadhaar
 }
 enum DocStatus {
   valid
@@ -186,6 +188,7 @@ model inspections {
   result          InspectionResult
   remarks         String?
   photo_id        String?
+  extra_photo_ids String[]                @default([])
   client_ref      String?                 @unique
   device_time     DateTime?               @db.Timestamptz(3)
   is_offline      Boolean                 @default(false)

@@ -42,7 +42,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 function readJson<T>(key: string): T | null {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = sessionStorage.getItem(key);
     return raw ? (JSON.parse(raw) as T) : null;
   } catch {
     return null;
@@ -50,7 +50,7 @@ function readJson<T>(key: string): T | null {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
+  const [token, setToken] = useState<string | null>(() => sessionStorage.getItem(TOKEN_KEY));
   const [user, setUser] = useState<AuthUser | null>(() => readJson<AuthUser>(USER_KEY));
   const [assignment, setAssignmentState] = useState<ActiveAssignment | null>(() =>
     readJson<ActiveAssignment>(ASSIGNMENT_KEY)
@@ -58,9 +58,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [authNotice, setAuthNotice] = useState<string | null>(null);
 
   const clearSession = useCallback((notice: string | null) => {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-    localStorage.removeItem(ASSIGNMENT_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(USER_KEY);
+    sessionStorage.removeItem(ASSIGNMENT_KEY);
     setToken(null);
     setUser(null);
     setAssignmentState(null);
@@ -93,9 +93,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setAssignment = useCallback((next: ActiveAssignment | null) => {
     if (next) {
-      localStorage.setItem(ASSIGNMENT_KEY, JSON.stringify(next));
+      sessionStorage.setItem(ASSIGNMENT_KEY, JSON.stringify(next));
     } else {
-      localStorage.removeItem(ASSIGNMENT_KEY);
+      sessionStorage.removeItem(ASSIGNMENT_KEY);
     }
     setAssignmentState(next);
   }, []);
@@ -106,8 +106,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       badge_no,
       password,
     });
-    localStorage.setItem(TOKEN_KEY, data.token);
-    localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+    sessionStorage.setItem(TOKEN_KEY, data.token);
+    sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
     setToken(data.token);
     setUser(data.user);
     setAuthNotice(null);

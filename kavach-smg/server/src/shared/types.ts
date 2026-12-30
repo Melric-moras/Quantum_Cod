@@ -4,7 +4,7 @@ export type CheckpostType = 'border' | 'highway' | 'internal';
 export type Priority = 'high' | 'medium' | 'low';
 export type VehicleType = 'two_wheeler' | 'car' | 'bus' | 'truck' | 'other';
 export type Movement = 'entry' | 'exit';
-export type Result = 'clear' | 'hold' | 'seized';
+export type Result = 'clear' | 'hold' | 'emergency' | 'seized';
 export type Reason = 'cash' | 'goods' | 'liquor' | 'document' | 'suspicious_activity' | 'other';
 export type CaseStatus = 'reported' | 'acknowledged' | 'investigating' | 'closed';
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected';
@@ -60,7 +60,7 @@ export interface AssignmentOverrideResult {
 }
 export interface Passenger { passenger_name?: string; id_type?: string; id_number?: string }
 export interface DocumentRow {
-  doc_type: 'rc' | 'insurance' | 'pollution' | 'permit' | 'licence';
+  doc_type: 'rc' | 'insurance' | 'pollution' | 'permit' | 'licence' | 'aadhaar';
   doc_number?: string; expiry_date?: string; doc_status: 'valid' | 'expired' | 'missing' | 'mismatch';
 }
 export interface CashGoods {
@@ -70,11 +70,31 @@ export interface CashGoods {
 export interface InspectionBody {
   checkpost_id: string; vehicle_no: string; vehicle_type: VehicleType;
   movement: Movement; result: Result;
+  source: string; destination: string;
   make_model?: string; colour?: string; driver_name?: string; driver_phone?: string;
-  licence_no?: string; passenger_count?: number; source?: string; destination?: string;
-  purpose?: string; remarks?: string; photo_id?: string; reason?: Reason; case_no?: number;
+  licence_no?: string; passenger_count?: number;
+  purpose?: string; remarks?: string; photo_id?: string; extra_photo_ids?: string[];
+  reason?: Reason; case_no?: number;
   passengers?: Passenger[]; documents?: DocumentRow[]; cash_goods?: CashGoods[];
   client_ref?: string; device_time?: string; is_offline?: boolean;
+}
+export interface VehiclePrefill {
+  vehicle_type: VehicleType;
+  source: string | null;
+  destination: string | null;
+  driver_name: string | null;
+  last_checkpost_name: string;
+  last_inspected_at: string;
+  last_result: Result;
+  check_count_24h: number;
+}
+export interface DocumentOcrResult {
+  doc_type: 'rc' | 'insurance' | 'pollution' | 'permit' | 'licence' | 'aadhaar' | null;
+  doc_number: string | null;
+  expiry_date: string | null;
+  driver_name: string | null;
+  licence_no: string | null;
+  vehicle_no: string | null;
 }
 export interface CaseCreateBody { inspection_id: string; reason: Reason; action_note?: string }
 export interface CasePatchBody {

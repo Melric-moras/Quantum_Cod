@@ -63,7 +63,7 @@ const getQuerySchema = z.object({
   vehicle_no: z.string().optional(),
   from: z.string().optional(),
   to: z.string().optional(),
-  result: z.enum(['clear', 'hold', 'seized']).optional(),
+  result: z.enum(['clear', 'hold', 'emergency', 'seized']).optional(),
 });
 
 const passengerSchema = z
@@ -76,7 +76,7 @@ const passengerSchema = z
 
 const documentSchema = z
   .object({
-    doc_type: z.enum(['rc', 'insurance', 'pollution', 'permit', 'licence']),
+    doc_type: z.enum(['rc', 'insurance', 'pollution', 'permit', 'licence', 'aadhaar']),
     doc_number: z.string().trim().optional(),
     expiry_date: z.string().trim().optional(),
     doc_status: z.enum(['valid', 'expired', 'missing', 'mismatch']),
@@ -103,18 +103,27 @@ const createInspectionSchema = z
       .refine((v) => VEHICLE_NO_RE.test(v), 'vehicle_no must be 4 to 12 letters or digits'),
     vehicle_type: z.enum(['two_wheeler', 'car', 'bus', 'truck', 'other']),
     movement: z.enum(['entry', 'exit']),
-    result: z.enum(['clear', 'hold', 'seized']),
+    result: z.enum(['clear', 'hold', 'emergency', 'seized']),
     make_model: z.string().trim().optional(),
     colour: z.string().trim().optional(),
     driver_name: z.string().trim().optional(),
     driver_phone: z.string().trim().optional(),
     licence_no: z.string().trim().optional(),
     passenger_count: z.number().int().min(0).max(200).optional(),
-    source: z.string().trim().optional(),
-    destination: z.string().trim().optional(),
+    source: z
+      .string({ required_error: 'source is required' })
+      .trim()
+      .min(2, 'source must be between 2 and 120 characters')
+      .max(120, 'source must be between 2 and 120 characters'),
+    destination: z
+      .string({ required_error: 'destination is required' })
+      .trim()
+      .min(2, 'destination must be between 2 and 120 characters')
+      .max(120, 'destination must be between 2 and 120 characters'),
     purpose: z.string().trim().optional(),
     remarks: z.string().trim().optional(),
     photo_id: z.string().uuid('Invalid photo_id').optional(),
+    extra_photo_ids: z.array(z.string().uuid('Invalid extra_photo_ids entry')).max(10).optional(),
     reason: z.enum(['cash', 'goods', 'liquor', 'document', 'suspicious_activity', 'other']).optional(),
     case_no: z.number().int().positive('Invalid case_no').optional(),
     passengers: z.array(passengerSchema).optional(),
@@ -156,6 +165,7 @@ interface InspectionWithRelations {
   result: Result;
   remarks: string | null;
   photo_id: string | null;
+  extra_photo_ids: string[];
   client_ref: string | null;
   device_time: Date | null;
   is_offline: boolean;
@@ -198,7 +208,34 @@ interface InspectionWithRelations {
   }>;
 }
 
-async function formatInspection(insp: InspectionWithRelations, role: Role) {
+async function loadExtraPhotoUrlMap(ids: string[]): Promise<Map<string, string>> {
+  const unique = Array.from(new Set(ids));
+  const map = new Map<string, string>();
+  if (unique.length === 0) return map;
+
+  const evidenceRows = await db.evidence.findMany({
+    where: { photo_id: { in: unique } },
+    select: { photo_id: true, file_path: true },
+  });
+  await Promise.all(
+    evidenceRows.map(async (ev) => {
+      const url = await getPhotoUrl(ev);
+      if (url) map.set(ev.photo_id, url);
+    })
+  );
+  return map;
+}
+
+async function formatInspection(
+  insp: InspectionWithRelations,
+  role: Role,
+  extraUrlMap: Map<string, string>
+) {
+  const extraIds = insp.extra_photo_ids ?? [];
+  const extra_photo_urls = extraIds
+    .map((id) => extraUrlMap.get(id))
+    .filter((u): u is string => Boolean(u));
+
   return {
     inspection_id: insp.inspection_id,
     checkpost_id: insp.checkpost_id,
@@ -222,6 +259,8 @@ async function formatInspection(insp: InspectionWithRelations, role: Role) {
     remarks: insp.remarks,
     photo_id: insp.photo_id,
     photo_url: await getPhotoUrl(insp.photo),
+    extra_photo_ids: extraIds,
+    extra_photo_urls,
     client_ref: insp.client_ref,
     device_time: insp.device_time ? insp.device_time.toISOString() : null,
     is_offline: insp.is_offline,
@@ -329,7 +368,11 @@ router.get('/', allow('admin', 'field', 'checking'), async (req, res, next) => {
       orderBy: { inspected_at: 'desc' },
     });
 
-    const formatted = await Promise.all(rows.map((r) => formatInspection(r, req.user!.role)));
+    const allExtraIds = rows.flatMap((r) => r.extra_photo_ids ?? []);
+    const extraUrlMap = await loadExtraPhotoUrlMap(allExtraIds);
+    const formatted = await Promise.all(
+      rows.map((r) => formatInspection(r, req.user!.role, extraUrlMap))
+    );
     res.json(formatted);
   } catch (err) {
     next(err);
@@ -408,6 +451,10 @@ router.post('/', allow('field'), async (req, res, next) => {
       }
     }
 
+    const cleanExtraPhotoIds = Array.from(
+      new Set((body.extra_photo_ids ?? []).filter((id) => id !== body.photo_id))
+    );
+
     if (body.photo_id) {
       const photo = await db.evidence.findUnique({
         where: { photo_id: body.photo_id },
@@ -415,6 +462,21 @@ router.post('/', allow('field'), async (req, res, next) => {
       });
       if (!photo) {
         throw new HttpError(400, 'VALIDATION', 'Referenced photo_id does not exist', ['photo_id']);
+      }
+    }
+
+    if (cleanExtraPhotoIds.length > 0) {
+      const foundExtras = await db.evidence.findMany({
+        where: { photo_id: { in: cleanExtraPhotoIds } },
+        select: { photo_id: true },
+      });
+      if (foundExtras.length !== cleanExtraPhotoIds.length) {
+        throw new HttpError(
+          400,
+          'VALIDATION',
+          'One or more extra_photo_ids do not exist',
+          ['extra_photo_ids']
+        );
       }
     }
 
@@ -428,26 +490,73 @@ router.post('/', allow('field'), async (req, res, next) => {
     const now = new Date();
     const since24h = new Date(now.getTime() - DAY_MS);
 
-    const recent24h = await db.inspections.findMany({
-      where: {
-        vehicle_no: body.vehicle_no,
-        inspected_at: { gte: since24h },
-      },
-      orderBy: { inspected_at: 'desc' },
-      select: {
-        movement: true,
-        destination: true,
-      },
-    });
+    const [currentCheckpost, recent24h] = await Promise.all([
+      db.checkposts.findUnique({
+        where: { checkpost_id: body.checkpost_id },
+        select: {
+          checkpost_id: true,
+          checkpost_name: true,
+          station_name: true,
+          road_name: true,
+        },
+      }),
+      db.inspections.findMany({
+        where: {
+          vehicle_no: body.vehicle_no,
+          inspected_at: { gte: since24h },
+        },
+        orderBy: { inspected_at: 'desc' },
+        select: {
+          checkpost_id: true,
+          movement: true,
+          destination: true,
+        },
+      }),
+    ]);
+
+    const destinationMatchesCheckpost = (
+      declaredDest: string,
+      post: {
+        checkpost_name: string;
+        station_name: string | null;
+        road_name: string | null;
+      } | null
+    ): boolean => {
+      if (!post) return false;
+      const d = declaredDest.trim().toLowerCase();
+      if (!d) return false;
+      const candidates = [post.checkpost_name, post.station_name, post.road_name]
+        .filter((s): s is string => Boolean(s && s.trim()))
+        .map((s) => s.trim().toLowerCase());
+      return candidates.some((c) => c.includes(d) || d.includes(c));
+    };
 
     const warnings: string[] = [];
-    if (body.movement === 'exit' && !recent24h.some((r) => r.movement === 'entry')) {
+    const latestEntry = recent24h.find((r) => r.movement === 'entry');
+    if (body.movement === 'exit' && !latestEntry) {
       warnings.push('no_entry_record');
     }
     const latestDest = recent24h[0]?.destination?.trim();
-    const currentDest = body.destination?.trim();
+    const currentDest = body.destination.trim();
     if (latestDest && currentDest && latestDest.toLowerCase() !== currentDest.toLowerCase()) {
       warnings.push('destination_mismatch');
+    }
+
+    const entryDest = latestEntry?.destination?.trim() ?? '';
+    const entryDestLower = entryDest.toLowerCase();
+    const currentDestLower = currentDest.toLowerCase();
+    const exitRouteDeviation =
+      body.movement === 'exit' &&
+      Boolean(entryDest) &&
+      !destinationMatchesCheckpost(entryDest, currentCheckpost) &&
+      entryDestLower !== currentDestLower;
+    const crossPostConflict =
+      Boolean(latestEntry) &&
+      latestEntry!.checkpost_id !== body.checkpost_id &&
+      Boolean(entryDest) &&
+      entryDestLower !== currentDestLower;
+    if (exitRouteDeviation || crossPostConflict) {
+      warnings.push('route_deviation');
     }
 
     const totalCash = (body.cash_goods ?? []).reduce((sum, item) => sum + (item.cash_amount ?? 0), 0);
@@ -493,6 +602,7 @@ router.post('/', allow('field'), async (req, res, next) => {
             result: body.result,
             remarks: body.remarks || null,
             photo_id: body.photo_id ?? null,
+            extra_photo_ids: cleanExtraPhotoIds,
             client_ref: body.client_ref ?? null,
             device_time: deviceTime ?? null,
             is_offline: Boolean(body.is_offline),
@@ -530,7 +640,11 @@ router.post('/', allow('field'), async (req, res, next) => {
         });
 
         let caseRow: { case_no: number; reason: Reason } | null = null;
-        if (body.result === 'hold' || body.result === 'seized') {
+        if (
+          body.result === 'hold' ||
+          body.result === 'emergency' ||
+          body.result === 'seized'
+        ) {
           if (body.case_no !== undefined) {
             const existingCase = await tx.cases.findUnique({
               where: { case_no: body.case_no },
@@ -599,7 +713,12 @@ router.post('/', allow('field'), async (req, res, next) => {
       }
     );
 
-    if (caseRow && (inspection.result === 'hold' || inspection.result === 'seized')) {
+    if (
+      caseRow &&
+      (inspection.result === 'hold' ||
+        inspection.result === 'emergency' ||
+        inspection.result === 'seized')
+    ) {
       emitSeizureNew({
         case_no: caseRow.case_no,
         inspection_id: inspection.inspection_id,

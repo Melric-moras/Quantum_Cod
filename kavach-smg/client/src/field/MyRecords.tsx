@@ -34,6 +34,7 @@ interface MyInspectionRow {
 const RESULT_BADGE: Record<Result, string> = {
   clear: 'border-emerald-300 bg-emerald-50 text-emerald-900',
   hold: 'border-amber-400 bg-amber-50 text-amber-950',
+  emergency: 'border-amber-400 bg-amber-50 text-amber-950',
   seized: 'border-red-400 bg-red-50 text-red-900',
 };
 

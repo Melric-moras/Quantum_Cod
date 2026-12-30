@@ -21,7 +21,7 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler | null) {
 }
 
 export function getToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+  return sessionStorage.getItem(TOKEN_KEY);
 }
 
 type ApiRequestOptions = Omit<RequestInit, 'body'> & {

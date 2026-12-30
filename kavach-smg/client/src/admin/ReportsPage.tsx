@@ -157,13 +157,15 @@ export function ReportsPage() {
 
   const summary = useMemo(() => {
     let clearCount = 0;
-    let holdCount = 0;
+    let emergencyCount = 0;
+    let legacyHoldCount = 0;
     let seizedCount = 0;
     let seizedCash = 0;
 
     for (const i of filteredInspections) {
       if (i.result === 'clear') clearCount += 1;
-      else if (i.result === 'hold') holdCount += 1;
+      else if (i.result === 'emergency') emergencyCount += 1;
+      else if (i.result === 'hold') legacyHoldCount += 1;
       else if (i.result === 'seized') {
         seizedCount += 1;
         const rejected = i.cases.some((c) => c.approval_status === 'rejected');
@@ -174,7 +176,7 @@ export function ReportsPage() {
         }
       }
     }
-    return { clearCount, holdCount, seizedCount, seizedCash };
+    return { clearCount, emergencyCount, legacyHoldCount, seizedCount, seizedCash };
   }, [filteredInspections]);
 
   function handleExportInspections() {
@@ -386,10 +388,13 @@ export function ReportsPage() {
           </p>
         </Card>
         <Card className="print-break-avoid p-3">
-          <p className="text-xs text-slate-500">Hold</p>
+          <p className="text-xs text-slate-500">Emergency</p>
           <p className="mt-0.5 text-xl font-bold tabular-nums text-amber-700">
-            {summary.holdCount}
+            {summary.emergencyCount}
           </p>
+          {summary.legacyHoldCount > 0 && (
+            <p className="text-[10px] text-amber-800">+{summary.legacyHoldCount} legacy hold</p>
+          )}
         </Card>
         <Card className="print-break-avoid p-3">
           <p className="text-xs text-slate-500">Seized</p>
@@ -434,6 +439,7 @@ export function ReportsPage() {
                         <th className="px-3 py-2">Date (IST)</th>
                         <th className="px-3 py-2">Checkpost</th>
                         <th className="px-3 py-2">Vehicle</th>
+                        <th className="px-3 py-2">Result</th>
                         <th className="px-3 py-2">Reason</th>
                         <th className="px-3 py-2">Status</th>
                         <th className="px-3 py-2">Approval</th>
@@ -455,6 +461,20 @@ export function ReportsPage() {
                             <td className="px-3 py-2 text-slate-800">{c.checkpost_name}</td>
                             <td className="px-3 py-2 font-mono font-semibold text-slate-900">
                               {c.vehicle_no}
+                            </td>
+                            <td className="px-3 py-2">
+                              <span
+                                className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                  c.inspection.result === 'seized'
+                                    ? 'border-red-300 bg-red-50 text-red-900'
+                                    : c.inspection.result === 'emergency' ||
+                                        c.inspection.result === 'hold'
+                                      ? 'border-amber-400 bg-amber-50 text-amber-950'
+                                      : 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                                }`}
+                              >
+                                {c.inspection.result}
+                              </span>
                             </td>
                             <td className="px-3 py-2 capitalize text-slate-700">
                               {c.reason.replace('_', ' ')}
@@ -513,8 +533,18 @@ export function ReportsPage() {
                             {i.vehicle_type.replace('_', ' ')}
                           </td>
                           <td className="px-3 py-2 capitalize text-slate-700">{i.movement}</td>
-                          <td className="px-3 py-2 capitalize font-semibold text-slate-900">
-                            {i.result}
+                          <td className="px-3 py-2">
+                            <span
+                              className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                i.result === 'seized'
+                                  ? 'border-red-300 bg-red-50 text-red-900'
+                                  : i.result === 'emergency' || i.result === 'hold'
+                                    ? 'border-amber-400 bg-amber-50 text-amber-950'
+                                    : 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                              }`}
+                            >
+                              {i.result}
+                            </span>
                           </td>
                           <td className="px-3 py-2 text-slate-600">
                             {i.source || i.destination

@@ -5,6 +5,12 @@ const DB_NAME = 'kavach';
 const DB_VERSION = 1;
 const STORE_NAME = 'queue';
 
+export interface QueuedExtraPhoto {
+  photo: Blob;
+  photo_fields: EvidenceFields;
+  photo_id?: string;
+}
+
 export interface QueuedInspection {
   client_ref: string;
   user_id: string;
@@ -12,6 +18,7 @@ export interface QueuedInspection {
   photo?: Blob;
   photo_fields?: EvidenceFields;
   photo_id?: string;
+  extra_photos?: QueuedExtraPhoto[];
   status: 'pending' | 'failed';
   error?: string;
 }

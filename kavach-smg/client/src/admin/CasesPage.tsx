@@ -80,9 +80,10 @@ export function CasesPage() {
     <div className="mx-auto max-w-7xl space-y-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Hold &amp; Seizure Cases</h1>
+          <h1 className="text-xl font-bold text-slate-900">Emergency &amp; Seizure Cases</h1>
           <p className="mt-0.5 text-sm text-slate-600">
-            Review evidence, approve or reject flagged cases, assign officers, and append notes.
+            Review evidence, approve or reject emergency/seized cases, assign officers, and append
+            notes.
           </p>
         </div>
         <Button variant="secondary" onClick={() => void loadData()} disabled={loading}>
@@ -152,9 +153,10 @@ export function CasesPage() {
             className="rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
             aria-label="Filter by result"
           >
-            <option value="all">Hold &amp; Seized</option>
-            <option value="hold">Hold only</option>
+            <option value="all">Emergency &amp; Seized</option>
+            <option value="emergency">Emergency only</option>
             <option value="seized">Seized only</option>
+            <option value="hold">Hold (legacy)</option>
           </select>
         </div>
       </Card>
@@ -214,9 +216,17 @@ export function CasesPage() {
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 text-[11px] font-medium uppercase text-slate-500">
+                        <span
+                          className={`mt-1 inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                            c.inspection.result === 'seized'
+                              ? 'border-red-300 bg-red-50 text-red-900'
+                              : c.inspection.result === 'emergency' || c.inspection.result === 'hold'
+                                ? 'border-amber-400 bg-amber-50 text-amber-950'
+                                : 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                          }`}
+                        >
                           {c.inspection.result}
-                        </p>
+                        </span>
                       </td>
                       <td className="px-4 py-3 text-slate-800">{c.checkpost_name}</td>
                       <td className="px-4 py-3 capitalize text-slate-700">

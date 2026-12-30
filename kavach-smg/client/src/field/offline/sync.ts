@@ -42,13 +42,16 @@ export function subscribeSyncStatus(listener: (status: SyncStatus) => void): () 
   };
 }
 
-function buildEvidenceFormData(item: QueuedInspection): FormData {
+function buildEvidenceFormData(
+  blob: Blob,
+  fields: QueuedInspection['photo_fields'],
+  fallbackCheckpostId: string
+): FormData {
   const formData = new FormData();
-  const mime = item.photo?.type === 'image/png' ? 'png' : 'jpg';
-  formData.append('photo', item.photo!, `evidence.${mime}`);
+  const mime = blob.type === 'image/png' ? 'png' : 'jpg';
+  formData.append('photo', blob, `evidence.${mime}`);
 
-  const fields = item.photo_fields;
-  formData.append('checkpost_id', fields?.checkpost_id ?? item.body.checkpost_id);
+  formData.append('checkpost_id', fields?.checkpost_id ?? fallbackCheckpostId);
   if (fields?.latitude !== undefined) {
     formData.append('latitude', String(fields.latitude));
   }
@@ -88,9 +91,13 @@ export async function syncOfflineQueue(
       }
 
       try {
-        // Step 1: Upload photo once and persist photo_id before POST /api/inspections
+        // Step 1: Upload primary photo once and persist photo_id before POST /api/inspections
         if (item.photo && !item.photo_id) {
-          const formData = buildEvidenceFormData(item);
+          const formData = buildEvidenceFormData(
+            item.photo,
+            item.photo_fields,
+            item.body.checkpost_id
+          );
           const uploaded = await api.post<{ photo_id: string }>('/api/evidence', formData);
           item = {
             ...item,
@@ -103,10 +110,44 @@ export async function syncOfflineQueue(
           await updateQueuedInspection(item);
         }
 
+        // Step 1b: Upload any queued additional evidence photos once and persist IDs
+        let extraPhotoIds = item.body.extra_photo_ids ? [...item.body.extra_photo_ids] : [];
+        if (item.extra_photos && item.extra_photos.length > 0) {
+          const updatedExtras = [...item.extra_photos];
+          for (let i = 0; i < updatedExtras.length; i += 1) {
+            const extra = updatedExtras[i];
+            if (!extra.photo_id) {
+              const formData = buildEvidenceFormData(
+                extra.photo,
+                extra.photo_fields,
+                item.body.checkpost_id
+              );
+              const uploaded = await api.post<{ photo_id: string }>('/api/evidence', formData);
+              updatedExtras[i] = { ...extra, photo_id: uploaded.photo_id };
+              if (!extraPhotoIds.includes(uploaded.photo_id)) {
+                extraPhotoIds.push(uploaded.photo_id);
+              }
+              item = {
+                ...item,
+                extra_photos: [...updatedExtras],
+                body: {
+                  ...item.body,
+                  extra_photo_ids: extraPhotoIds,
+                },
+              };
+              await updateQueuedInspection(item);
+            } else if (!extraPhotoIds.includes(extra.photo_id)) {
+              extraPhotoIds.push(extra.photo_id);
+            }
+          }
+        }
+
         // Step 2: Submit idempotent inspection record
-        const payload = item.photo_id
-          ? { ...item.body, photo_id: item.photo_id }
-          : item.body;
+        const payload = {
+          ...item.body,
+          ...(item.photo_id ? { photo_id: item.photo_id } : {}),
+          ...(extraPhotoIds.length > 0 ? { extra_photo_ids: extraPhotoIds } : {}),
+        };
         await api.post('/api/inspections', payload);
 
         // On 200/201, remove from 'kavach' queue
