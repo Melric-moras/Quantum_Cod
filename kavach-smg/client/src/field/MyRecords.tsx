@@ -32,10 +32,10 @@ interface MyInspectionRow {
 }
 
 const RESULT_BADGE: Record<Result, string> = {
-  clear: 'border-emerald-300 bg-emerald-50 text-emerald-900',
-  hold: 'border-amber-400 bg-amber-50 text-amber-950',
-  emergency: 'border-amber-400 bg-amber-50 text-amber-950',
-  seized: 'border-red-400 bg-red-50 text-red-900',
+  clear: 'bg-[#E2F5EA] text-[#146C43]',
+  hold: 'bg-[#FDF1D6] text-[#9A6300]',
+  emergency: 'bg-[#FDF1D6] text-[#9A6300]',
+  seized: 'bg-[#FCE6E6] text-[#A12323]',
 };
 
 export function MyRecords() {
@@ -241,7 +241,7 @@ export function MyRecords() {
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <span
-                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase ${RESULT_BADGE[r.result]}`}
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${RESULT_BADGE[r.result]}`}
                   >
                     {r.result}
                   </span>

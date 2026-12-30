@@ -12,18 +12,18 @@ import { formatDistance, getCurrentPosition, haversineMeters, type GpsCoords } f
 const STATUS_STYLE: Record<PinState, { label: string; className: string; dotClass: string }> = {
   active: {
     label: 'Active',
-    className: 'border-emerald-300 bg-emerald-50 text-emerald-900',
-    dotClass: 'bg-emerald-600',
+    className: 'bg-[#E2F5EA] text-[#146C43]',
+    dotClass: 'bg-[#146C43]',
   },
   inactive: {
     label: 'No signal / Inactive',
-    className: 'border-amber-300 bg-amber-50 text-amber-900',
-    dotClass: 'bg-amber-500',
+    className: 'bg-[#FDF1D6] text-[#9A6300]',
+    dotClass: 'bg-[#C99A2E]',
   },
   closed: {
     label: 'Closed',
-    className: 'border-slate-300 bg-slate-100 text-slate-700',
-    dotClass: 'bg-slate-500',
+    className: 'bg-[#EEF3F5] text-[#5B7080]',
+    dotClass: 'bg-[#7C909E]',
   },
 };
 
@@ -177,50 +177,51 @@ export function PostList({ onStartVisit, onPostsLoaded }: PostListProps) {
             return (
               <Card
                 key={post.checkpost_id}
-                className={`p-4 ${post.status === 'inactive' ? 'border-amber-300' : ''}`}
+                className={`p-5 ${post.status === 'inactive' ? 'ring-1 ring-[#C99A2E]/60' : ''}`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="text-base font-bold text-slate-900">{post.checkpost_name}</h3>
-                    <p className="mt-0.5 text-xs text-slate-600">
+                    <h3 className="text-base font-semibold text-[#162B3A]">{post.checkpost_name}</h3>
+                    <p className="mt-0.5 text-xs text-[#5B7080]">
                       {[post.road_name, post.station_name].filter(Boolean).join(' · ') ||
                         post.checkpost_type}
                     </p>
                   </div>
                   <span
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.className}`}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${meta.className}`}
                   >
                     <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} aria-hidden="true" />
                     {meta.label}
                   </span>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-1 font-medium text-slate-800">
-                    <MapPin className="h-3.5 w-3.5 text-slate-600" aria-hidden="true" />
+                <div className="mt-3.5 flex flex-wrap items-center gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF3F5] px-3 py-1 font-medium text-[#162B3A] tabular-nums">
+                    <MapPin className="h-3.5 w-3.5 text-[#C99A2E]" aria-hidden="true" />
                     {dist !== null ? `${formatDistance(dist)} away` : 'Distance unavailable'}
                   </span>
-                  <span className="rounded bg-slate-100 px-2 py-1 capitalize text-slate-700">
+                  <span className="rounded-full bg-[#EEF3F5] px-3 py-1 capitalize text-[#5B7080]">
                     Priority: {post.priority}
                   </span>
                   {post.has_open_case && (
-                    <span className="inline-flex items-center gap-1 rounded border border-red-300 bg-red-50 px-2 py-1 font-semibold text-red-800">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FCE6E6] px-3 py-1 font-semibold text-[#A12323]">
                       <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                       Open case
                     </span>
                   )}
                 </div>
 
-                <p className="mt-2.5 text-xs text-slate-500">
-                  Last update: <span className="font-medium text-slate-700">{formatIST(post.last_update_at)}</span>
-                </p>
-
-                <Button
-                  onClick={() => handleStartVisit(post)}
-                  className="mt-3.5 min-h-[44px] w-full text-sm font-semibold"
-                >
-                  Start Visit
-                </Button>
+                <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-dashed border-[#DCE5E9] pt-3.5">
+                  <p className="text-xs text-[#7C909E]">
+                    Last: <span className="tabular-nums font-medium text-[#5B7080]">{formatIST(post.last_update_at)}</span>
+                  </p>
+                  <Button
+                    onClick={() => handleStartVisit(post)}
+                    className="min-h-[42px] px-5 text-sm font-semibold"
+                  >
+                    Start Visit
+                  </Button>
+                </div>
               </Card>
             );
           })}

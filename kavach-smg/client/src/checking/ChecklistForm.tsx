@@ -84,7 +84,7 @@ export function ChecklistForm({
 
   return (
     <div className="space-y-4 p-4">
-      <div className="rounded-lg border border-sky-200 bg-sky-50 p-3.5 text-xs leading-relaxed text-sky-950">
+      <div className="rounded-2xl bg-[#E4EFF7] p-4 text-xs leading-relaxed text-[#163244]">
         <div className="flex items-start gap-2">
           <Clock className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
           <p>
@@ -128,19 +128,19 @@ export function ChecklistForm({
             return (
               <div
                 key={item.key}
-                className="rounded-lg border border-slate-200 bg-slate-50/60 p-3"
+                className="rounded-2xl bg-[#F4F8F9] p-3.5"
               >
-                <p className="text-sm font-semibold text-slate-900">{item.label}</p>
-                <p className="mt-0.5 text-xs text-slate-600">{item.help}</p>
+                <p className="text-sm font-semibold text-[#162B3A]">{item.label}</p>
+                <p className="mt-0.5 text-xs text-[#5B7080]">{item.help}</p>
                 <div className="mt-2.5 grid grid-cols-2 gap-2" role="group" aria-label={item.label}>
                   <button
                     type="button"
                     aria-pressed={val === true}
                     onClick={() => handleAnswer(item.key, true)}
-                    className={`min-h-[44px] rounded-md border text-sm font-semibold transition-colors ${
+                    className={`min-h-[44px] rounded-full text-sm font-semibold transition-colors ${
                       val === true
-                        ? 'border-emerald-700 bg-emerald-700 text-white'
-                        : 'border-slate-300 bg-white text-slate-800 hover:bg-emerald-50'
+                        ? 'bg-[#146C43] text-white'
+                        : 'bg-white text-[#162B3A] shadow-xs hover:bg-[#E2F5EA]'
                     }`}
                   >
                     Yes
@@ -149,10 +149,10 @@ export function ChecklistForm({
                     type="button"
                     aria-pressed={val === false}
                     onClick={() => handleAnswer(item.key, false)}
-                    className={`min-h-[44px] rounded-md border text-sm font-semibold transition-colors ${
+                    className={`min-h-[44px] rounded-full text-sm font-semibold transition-colors ${
                       val === false
-                        ? 'border-red-700 bg-red-700 text-white'
-                        : 'border-slate-300 bg-white text-slate-800 hover:bg-red-50'
+                        ? 'bg-[#B42318] text-white'
+                        : 'bg-white text-[#162B3A] shadow-xs hover:bg-[#FCE6E6]'
                     }`}
                   >
                     No
@@ -170,7 +170,7 @@ export function ChecklistForm({
               placeholder="Note any deficiencies, follow-up instructions, or observations..."
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+              className="mt-1.5 w-full rounded-2xl border border-transparent bg-[#EEF3F5] px-4 py-2.5 text-sm text-[#162B3A] placeholder:text-[#7C909E] focus:border-[#C99A2E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C99A2E]/30"
             />
           </label>
 

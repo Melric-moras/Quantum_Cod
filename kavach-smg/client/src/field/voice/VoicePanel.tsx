@@ -126,7 +126,7 @@ export function VoicePanel({
   const resolvedMicName = micLabel || 'Default microphone';
 
   return (
-    <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+    <div className="space-y-3 rounded-2xl bg-[#F4F8F9] p-3.5 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 font-bold text-slate-900">
           {listening ? (
@@ -158,12 +158,12 @@ export function VoicePanel({
           onPointerUp={handleHoldRelease}
           onPointerCancel={handleHoldRelease}
           onContextMenu={(e) => e.preventDefault()}
-          className={`flex min-h-[54px] w-full select-none items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors ${
+          className={`flex min-h-[54px] w-full select-none items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${
             micDisabled
-              ? 'cursor-not-allowed border border-slate-300 bg-slate-200 text-slate-500'
+              ? 'cursor-not-allowed bg-[#DCE5E9] text-[#7C909E]'
               : listening
-                ? 'bg-red-600 text-white'
-                : 'bg-slate-900 text-white hover:bg-slate-800'
+                ? 'bg-[#B42318] text-white'
+                : 'bg-[#163244] text-white hover:bg-[#1F4258]'
           }`}
           style={{ WebkitTouchCallout: 'none', touchAction: 'none' }}
         >
@@ -234,7 +234,7 @@ export function VoicePanel({
           value={transcript}
           onChange={(e) => applyTranscript(e.target.value)}
           placeholder='e.g. Vehicle number KA 14 CD 5678 Truck Exit Emergency Driver name Ramesh Kumar Coming from Thirthahalli Going to Shivamogga Reason Cash Cash amount 2,50,000'
-          className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+          className="mt-1.5 w-full rounded-2xl border border-transparent bg-white px-3.5 py-2.5 text-xs text-[#162B3A] placeholder:text-[#7C909E] focus:border-[#C99A2E] focus:outline-none focus:ring-2 focus:ring-[#C99A2E]/30"
         />
       </label>
 

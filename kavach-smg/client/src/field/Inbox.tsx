@@ -183,7 +183,7 @@ export function Inbox() {
               lookouts.map((a) => (
                 <Card
                   key={a.alert_id}
-                  className={`p-4 ${a.seen_at ? 'border-slate-200 bg-white' : 'border-red-400 bg-red-50/70'}`}
+                  className={`p-4 ${a.seen_at ? 'bg-white' : 'bg-[#FCE6E6]'}`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -232,7 +232,7 @@ export function Inbox() {
               messages.map((m) => (
                 <Card
                   key={m.message_id}
-                  className={`p-4 ${m.seen_at ? 'border-slate-200 bg-white' : 'border-sky-400 bg-sky-50/70'}`}
+                  className={`p-4 ${m.seen_at ? 'bg-white' : 'bg-[#E4EFF7]'}`}
                 >
                   <p className="whitespace-pre-wrap text-sm font-medium text-slate-900">
                     {m.message_text}

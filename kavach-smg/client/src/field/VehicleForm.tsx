@@ -20,7 +20,6 @@ import {
   Mic,
   Plus,
   ScanLine,
-  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
@@ -50,9 +49,9 @@ const MOVEMENTS: Array<{ value: Movement; label: string }> = [
 ];
 
 const RESULTS: Array<{ value: Result; label: string; activeClass: string }> = [
-  { value: 'clear', label: 'Clear', activeClass: 'border-emerald-700 bg-emerald-700 text-white' },
-  { value: 'emergency', label: 'Emergency', activeClass: 'border-amber-600 bg-amber-600 text-white' },
-  { value: 'seized', label: 'Seized', activeClass: 'border-red-700 bg-red-700 text-white' },
+  { value: 'clear', label: 'Clear', activeClass: 'bg-[#146C43] text-white shadow-xs' },
+  { value: 'emergency', label: 'Emergency', activeClass: 'bg-[#C99A2E] text-white shadow-xs' },
+  { value: 'seized', label: 'Seized', activeClass: 'bg-[#B42318] text-white shadow-xs' },
 ];
 
 const REASONS: Array<{ value: Reason; label: string }> = [
@@ -256,7 +255,7 @@ export function VehicleForm() {
   }, []);
 
   const voiceRing = (fieldKey: string) =>
-    voiceFilledFields.has(fieldKey) ? 'ring-2 ring-indigo-400 bg-indigo-50/40' : '';
+    voiceFilledFields.has(fieldKey) ? 'ring-2 ring-[#C99A2E]/55 bg-[#FAF3E1]' : '';
 
   const showClearedToast = useCallback((clearedVehicleNo: string) => {
     if (clearToastTimerRef.current) {
@@ -1025,7 +1024,7 @@ export function VehicleForm() {
         : 'Evidence Capture Photos';
 
   const photoCaptureBlock = (
-    <div className="space-y-2.5 rounded-lg border border-slate-300 bg-slate-50 p-3">
+    <div className="space-y-2.5 rounded-2xl bg-[#F4F8F9] p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-bold text-slate-900">
           {rules.photo_required ? 'Evidence Capture Photos' : 'Evidence Photos'}
@@ -1096,7 +1095,7 @@ export function VehicleForm() {
         variant="secondary"
         disabled={!canInspect || photoUploading || photos.length >= 11}
         onClick={() => setCameraTarget({ mode: 'evidence', replaceIndex: null })}
-        className="min-h-[44px] w-full border-slate-900 bg-white text-xs font-bold text-slate-900 hover:bg-slate-100"
+        className="min-h-[44px] w-full bg-white text-xs font-semibold text-[#163244] hover:bg-[#EEF3F5]"
       >
         {photos.length === 0 ? (
           <>
@@ -1155,8 +1154,8 @@ export function VehicleForm() {
                   aria-checked={voiceMode}
                   aria-label="Toggle voice entry mode"
                   onClick={toggleVoiceMode}
-                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-1 ${
-                    voiceMode ? 'bg-slate-900' : 'bg-slate-200'
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#C99A2E]/50 focus:ring-offset-1 ${
+                    voiceMode ? 'bg-[#163244]' : 'bg-[#DCE5E9]'
                   }`}
                 >
                   <span
@@ -1170,7 +1169,7 @@ export function VehicleForm() {
                 variant="secondary"
                 disabled={ocrLoading}
                 onClick={() => setCameraTarget({ mode: 'plate' })}
-                className="min-h-[40px] shrink-0 border-slate-300 bg-slate-100 px-3 text-xs font-semibold text-slate-900 hover:bg-slate-200"
+                className="min-h-[40px] shrink-0 bg-[#EEF3F5] px-3.5 text-xs font-semibold text-[#163244] shadow-none hover:bg-[#DCE5E9]"
               >
                 <ScanLine className="mr-1.5 h-4 w-4" aria-hidden="true" />
                 {ocrLoading ? 'Scanning...' : 'Scan plate'}
@@ -1191,9 +1190,8 @@ export function VehicleForm() {
           {(plateAiExtracted || ocrNotice) && (
             <div className="flex flex-wrap items-center gap-2 rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
               {plateAiExtracted && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-sky-400 bg-white px-2 py-0.5 text-[10px] font-bold text-sky-900">
-                  <Sparkles className="h-3 w-3" aria-hidden="true" />
-                  AI Extracted — Verify
+                <span className="inline-flex items-center gap-1 rounded border border-[#BFDBFE] bg-[#DBEAFE] px-2 py-0.5 text-[10px] font-semibold text-[#1E40AF]">
+                  OCR Extracted — Verify
                 </span>
               )}
               {ocrNotice && <span>{ocrNotice}</span>}
@@ -1236,8 +1234,8 @@ export function VehicleForm() {
           />
 
           {prefillNote && (
-            <p className="inline-flex items-center gap-1 rounded-full border border-sky-300 bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-900">
-              <Sparkles className="h-3 w-3" aria-hidden="true" />
+            <p className="inline-flex items-center gap-1 rounded border border-[#BFDBFE] bg-[#DBEAFE] px-2.5 py-0.5 text-[11px] font-semibold text-[#1E40AF]">
+              <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
               {prefillNote}
             </p>
           )}
@@ -1260,11 +1258,11 @@ export function VehicleForm() {
                       setVehicleTypeTouched(true);
                       clearVoiceHighlight('vehicle_type');
                     }}
-                    className={`min-h-[44px] rounded-lg border px-2 text-xs font-bold transition-colors ${
+                    className={`min-h-[44px] rounded-full px-3 text-xs font-semibold transition-colors ${
                       active
-                        ? 'border-slate-900 bg-slate-900 text-white'
-                        : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
-                    } ${active && voiceFilledFields.has('vehicle_type') ? 'ring-2 ring-indigo-400 ring-offset-1' : ''}`}
+                        ? 'bg-[#163244] text-white'
+                        : 'bg-[#EEF3F5] text-[#162B3A] hover:bg-[#DCE5E9]'
+                    } ${active && voiceFilledFields.has('vehicle_type') ? 'ring-2 ring-[#C99A2E]/60 ring-offset-1' : ''}`}
                   >
                     {vt.label}
                   </button>
@@ -1290,11 +1288,11 @@ export function VehicleForm() {
                       setMovement(mv.value);
                       clearVoiceHighlight('movement');
                     }}
-                    className={`min-h-[46px] rounded-lg border text-sm font-bold transition-colors ${
+                    className={`min-h-[46px] rounded-full text-sm font-semibold transition-colors ${
                       active
-                        ? 'border-slate-900 bg-slate-900 text-white'
-                        : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
-                    } ${active && voiceFilledFields.has('movement') ? 'ring-2 ring-indigo-400 ring-offset-1' : ''}`}
+                        ? 'bg-[#163244] text-white'
+                        : 'bg-[#EEF3F5] text-[#162B3A] hover:bg-[#DCE5E9]'
+                    } ${active && voiceFilledFields.has('movement') ? 'ring-2 ring-[#C99A2E]/60 ring-offset-1' : ''}`}
                   >
                     {mv.label}
                   </button>
@@ -1358,11 +1356,11 @@ export function VehicleForm() {
                       setResult(resOpt.value);
                       clearVoiceHighlight('result');
                     }}
-                    className={`min-h-[48px] rounded-lg border text-sm font-extrabold uppercase transition-colors ${
+                    className={`min-h-[48px] rounded-full text-sm font-bold uppercase transition-colors ${
                       active
                         ? resOpt.activeClass
-                        : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
-                    } ${active && voiceFilledFields.has('result') ? 'ring-2 ring-indigo-400 ring-offset-1' : ''}`}
+                        : 'bg-[#EEF3F5] text-[#162B3A] hover:bg-[#DCE5E9]'
+                    } ${active && voiceFilledFields.has('result') ? 'ring-2 ring-[#C99A2E]/60 ring-offset-1' : ''}`}
                   >
                     {resOpt.label}
                   </button>
@@ -1576,7 +1574,7 @@ export function VehicleForm() {
                       setRemarks(e.target.value);
                       clearVoiceHighlight('remarks');
                     }}
-                    className={`mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 ${voiceRing('remarks')}`}
+                    className={`mt-1.5 w-full rounded-2xl border border-transparent bg-[#EEF3F5] px-4 py-2.5 text-xs text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none ${voiceRing('remarks')}`}
                   />
                 </label>
               </div>
@@ -1622,11 +1620,10 @@ export function VehicleForm() {
                 </div>
 
                 {(docAiExtracted || docOcrNotice) && (
-                  <div className="flex flex-wrap items-center gap-2 rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
+                  <div className="flex flex-wrap items-center gap-2 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-xs text-[#1E40AF]">
                     {docAiExtracted && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-sky-400 bg-white px-2 py-0.5 text-[10px] font-bold text-sky-900">
-                        <Sparkles className="h-3 w-3" aria-hidden="true" />
-                        AI Extracted — Verify
+                      <span className="inline-flex items-center gap-1 rounded border border-[#BFDBFE] bg-[#DBEAFE] px-2 py-0.5 text-[10px] font-semibold text-[#1E40AF]">
+                        OCR Extracted — Verify
                       </span>
                     )}
                     {docOcrNotice && <span>{docOcrNotice}</span>}
@@ -1647,7 +1644,7 @@ export function VehicleForm() {
                           )
                         )
                       }
-                      className="rounded border border-slate-300 bg-white px-2 py-1.5 text-xs uppercase"
+                      className="rounded-full border border-transparent bg-[#EEF3F5] px-3 py-1.5 text-xs uppercase text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
                     >
                       {DOC_TYPES.map((t) => (
                         <option key={t} value={t}>
@@ -1666,7 +1663,7 @@ export function VehicleForm() {
                           )
                         )
                       }
-                      className="rounded border border-slate-300 bg-white px-2 py-1.5 text-xs capitalize"
+                      className="rounded-full border border-transparent bg-[#EEF3F5] px-3 py-1.5 text-xs capitalize text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
                     >
                       {DOC_STATUSES.map((s) => (
                         <option key={s} value={s}>
@@ -1827,7 +1824,7 @@ export function VehicleForm() {
                               )
                             )
                           }
-                          className="flex-1 rounded border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                          className="flex-1 rounded-full border border-transparent bg-[#EEF3F5] px-3 py-1.5 text-xs text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
                         >
                           <option value="">Proof...</option>
                           <option value="shown">Shown</option>
@@ -1874,7 +1871,7 @@ export function VehicleForm() {
                         setReason(e.target.value as Reason | '');
                         clearVoiceHighlight('reason');
                       }}
-                      className={`mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 ${voiceRing('reason')}`}
+                      className={`mt-1.5 w-full rounded-full border border-transparent bg-[#EEF3F5] px-4 py-2 text-xs text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none ${voiceRing('reason')}`}
                     >
                       <option value="">Select reason...</option>
                       {REASONS.map((r) => (

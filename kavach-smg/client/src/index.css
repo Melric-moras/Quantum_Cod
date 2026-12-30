@@ -2,8 +2,93 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --cm-navy: #163244;
+  --cm-navy-hover: #1f4258;
+  --cm-gold: #c99a2e;
+  --cm-gold-hover: #b38620;
+  --cm-canvas: #ebf1f3;
+  --cm-surface: #ffffff;
+  --cm-pill: #eef3f5;
+  --cm-border: #dce5e9;
+  --cm-text-primary: #162b3a;
+  --cm-text-secondary: #5b7080;
+  --cm-text-muted: #7c909e;
+  --cm-card-shadow: 0 4px 20px rgba(15, 35, 50, 0.05);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--cm-canvas);
+    color: var(--cm-text-primary);
+    font-family:
+      'Inter',
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      Roboto,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  table th {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Signature curved active sidebar tab merging into #EBF1F3 canvas */
+.sidebar-tab-active {
+  position: relative;
+  background-color: var(--cm-canvas);
+  color: var(--cm-navy);
+  font-weight: 600;
+  border-radius: 9999px;
+}
+
+@media (min-width: 1024px) {
+  .sidebar-tab-active {
+    border-radius: 9999px 0 0 9999px;
+  }
+
+  .sidebar-tab-active::before,
+  .sidebar-tab-active::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+  }
+
+  .sidebar-tab-active::before {
+    top: -18px;
+    background: radial-gradient(circle at 0 0, transparent 18px, var(--cm-canvas) 18.5px);
+  }
+
+  .sidebar-tab-active::after {
+    bottom: -18px;
+    background: radial-gradient(circle at 0 100%, transparent 18px, var(--cm-canvas) 18.5px);
+  }
+}
+
+.leaflet-container {
+  font-family: inherit;
+  z-index: 1;
+}
+
 @media print {
   .no-print {
     display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #162b3a !important;
   }
 }

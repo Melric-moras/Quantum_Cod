@@ -108,23 +108,23 @@ export function CheckpostReportDrawer({
         aria-hidden="true"
       />
       <aside
-        className="fixed inset-y-0 right-0 z-[1000] flex w-full max-w-3xl flex-col border-l border-slate-200 bg-white shadow-2xl"
+        className="fixed inset-y-0 right-0 z-[1000] flex w-full max-w-3xl flex-col bg-[#EBF1F3] shadow-[0_8px_40px_rgba(15,35,50,0.2)]"
         role="dialog"
         aria-modal="true"
         aria-label={`${rollup.checkpost_name} analytics breakdown`}
       >
         {/* Sticky header */}
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 bg-slate-900 px-5 py-4 text-white">
+        <div className="flex flex-wrap items-start justify-between gap-3 bg-[#163244] px-5 py-4 text-white">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <MapPin className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-              <h2 className="truncate text-lg font-bold">{rollup.checkpost_name}</h2>
+              <MapPin className="h-4 w-4 shrink-0 text-[#E8C56E]" aria-hidden="true" />
+              <h2 className="truncate text-lg font-semibold">{rollup.checkpost_name}</h2>
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-white/75">
               <span>
                 {rollup.station_name ?? 'No station'} · {rollup.taluk} Taluk
               </span>
-              <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
+              <span className="rounded-full bg-[#1F4258] px-2.5 py-0.5 text-[11px] font-medium text-white/90">
                 {rangeLabel}
               </span>
             </div>
@@ -132,10 +132,9 @@ export function CheckpostReportDrawer({
 
           <div className="flex items-center gap-2">
             <Button
-              variant="secondary"
               disabled={inspections.length === 0}
               onClick={handleExportPostCsv}
-              className="border-slate-700 bg-slate-800 text-xs text-white hover:bg-slate-700"
+              className="text-xs"
             >
               <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
               Export Checkpost CSV
@@ -143,7 +142,7 @@ export function CheckpostReportDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white"
+              className="rounded-full p-1.5 text-white/75 hover:bg-[#1F4258] hover:text-white"
               aria-label="Close checkpost drawer"
             >
               <X className="h-5 w-5" />
@@ -155,70 +154,70 @@ export function CheckpostReportDrawer({
         <div className="flex-1 space-y-5 overflow-y-auto p-5">
           {/* 4 Mini KPI tiles */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <p className="text-[11px] font-medium text-slate-500">Vehicles Checked</p>
-              <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{rollup.total}</p>
-              <p className="mt-0.5 flex items-center gap-2 text-[10px] text-slate-600">
+            <div className="rounded-2xl bg-white p-4 shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
+              <p className="text-[11px] font-medium text-[#7C909E]">Vehicles Checked</p>
+              <p className="mt-1 text-2xl font-bold tabular-nums text-[#162B3A]">{rollup.total}</p>
+              <p className="mt-0.5 flex items-center gap-2 text-[10px] text-[#5B7080]">
                 <span className="inline-flex items-center gap-0.5">
-                  <ArrowUpRight className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                  <ArrowUpRight className="h-3 w-3 text-[#146C43]" aria-hidden="true" />
                   {rollup.entries} in
                 </span>
                 <span className="inline-flex items-center gap-0.5">
-                  <ArrowDownLeft className="h-3 w-3 text-slate-500" aria-hidden="true" />
+                  <ArrowDownLeft className="h-3 w-3 text-[#7C909E]" aria-hidden="true" />
                   {rollup.exits} out
                 </span>
               </p>
             </div>
 
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
-              <p className="text-[11px] font-medium text-emerald-800">Clear</p>
-              <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-900">
+            <div className="rounded-2xl bg-[#E2F5EA] p-4">
+              <p className="text-[11px] font-medium text-[#146C43]">Clear</p>
+              <p className="mt-1 text-2xl font-bold tabular-nums text-[#146C43]">
                 {rollup.clear_count}
               </p>
-              <p className="mt-0.5 text-[10px] text-emerald-800">
+              <p className="mt-0.5 text-[10px] text-[#146C43]/80">
                 {rollup.total > 0 ? Math.round((rollup.clear_count / rollup.total) * 100) : 0}% of
                 traffic
               </p>
             </div>
 
-            <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3">
-              <p className="text-[11px] font-medium text-rose-800">Seized / Emergency</p>
-              <p className="mt-1 text-2xl font-bold tabular-nums text-rose-900">
+            <div className="rounded-2xl bg-[#FCE6E6] p-4">
+              <p className="text-[11px] font-medium text-[#A12323]">Seized / Emergency</p>
+              <p className="mt-1 text-2xl font-bold tabular-nums text-[#A12323]">
                 {rollup.violations}
               </p>
-              <p className="mt-0.5 text-[10px] text-rose-800">
+              <p className="mt-0.5 text-[10px] text-[#A12323]/80">
                 {rollup.seized_count} seized · {rollup.emergency_count + rollup.legacy_hold_count}{' '}
                 emerg.
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <p className="text-[11px] font-medium text-slate-500">Seized Cash</p>
-              <p className="mt-1 text-xl font-bold tabular-nums text-slate-900">
+            <div className="rounded-2xl bg-white p-4 shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
+              <p className="text-[11px] font-medium text-[#7C909E]">Seized Cash</p>
+              <p className="mt-1 text-xl font-bold tabular-nums text-[#162B3A]">
                 {formatINR(rollup.seized_cash)}
               </p>
-              <p className="mt-0.5 text-[10px] text-slate-500">
+              <p className="mt-0.5 text-[10px] text-[#7C909E]">
                 {rollup.open_cases} open case{rollup.open_cases === 1 ? '' : 's'}
               </p>
             </div>
           </div>
 
           {/* Mini Time-Interval Chart */}
-          <section className="rounded-xl border border-slate-200 bg-white p-4">
-            <h3 className="mb-3 text-sm font-bold text-slate-900">
+          <section className="rounded-2xl bg-white p-4 shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
+            <h3 className="mb-3 text-sm font-semibold text-[#162B3A]">
               {useHourly ? 'Hourly Traffic Distribution (IST)' : 'Daily Traffic Distribution (IST)'}
             </h3>
             <StackedTrafficChart buckets={buckets} useHourly={useHourly} compact />
           </section>
 
-          {/* Operational Snapshot (2 side-by-side compact cards) */}
+          {/* Operational Snapshot */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <section className="rounded-xl border border-slate-200 bg-white p-4">
-              <h3 className="mb-3 text-sm font-bold text-slate-900">Vehicle Type Breakdown</h3>
+            <section className="rounded-2xl bg-white p-4 shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
+              <h3 className="mb-3 text-sm font-semibold text-[#162B3A]">Vehicle Type Breakdown</h3>
               <HorizontalMixBars items={vehicleMix} />
             </section>
 
-            <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+            <section className="space-y-4 rounded-2xl bg-white p-4 shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
               <div>
                 <h3 className="mb-2 text-sm font-bold text-slate-900">Top Declared Routes</h3>
                 {topRoutes.length === 0 ? (
@@ -265,15 +264,15 @@ export function CheckpostReportDrawer({
           </div>
 
           {/* Drawer Tabbed Logs */}
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5">
-              <div className="flex gap-1.5">
+          <section className="overflow-hidden rounded-2xl bg-white shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[#DCE5E9] bg-[#F4F8F9] px-4 py-2.5">
+              <div className="inline-flex rounded-full bg-white p-1 shadow-xs">
                 <button
                   type="button"
                   onClick={() => setActiveTab('cases')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${activeTab === 'cases'
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:bg-slate-200'
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${activeTab === 'cases'
+                    ? 'bg-[#163244] text-white'
+                    : 'text-[#5B7080] hover:text-[#162B3A]'
                     }`}
                 >
                   Cases ({cases.length})
@@ -281,9 +280,9 @@ export function CheckpostReportDrawer({
                 <button
                   type="button"
                   onClick={() => setActiveTab('inspections')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${activeTab === 'inspections'
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:bg-slate-200'
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${activeTab === 'inspections'
+                    ? 'bg-[#163244] text-white'
+                    : 'text-[#5B7080] hover:text-[#162B3A]'
                     }`}
                 >
                   Inspections ({inspections.length})

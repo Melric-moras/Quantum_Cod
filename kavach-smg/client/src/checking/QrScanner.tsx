@@ -230,7 +230,7 @@ export function QrScanner({
           </p>
           <Link
             to="/checking/visit"
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#C99A2E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#B38620]"
           >
             Go to Visit Checklist
           </Link>
@@ -324,7 +324,7 @@ export function QrScanner({
 
         <div
           id={READER_ELEMENT_ID}
-          className={`overflow-hidden rounded-lg border border-slate-300 bg-slate-950 ${
+          className={`overflow-hidden rounded-2xl bg-[#102533] ${
             cameraActive ? 'min-h-[260px]' : 'min-h-0'
           }`}
         />

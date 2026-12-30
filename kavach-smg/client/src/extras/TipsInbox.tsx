@@ -28,9 +28,9 @@ function formatUtcDay(iso: string): string {
 }
 
 const STATUS_META: Record<TipStatus, { label: string; className: string }> = {
-  new: { label: 'New', className: 'border-amber-300 bg-amber-50 text-amber-900' },
-  reviewed: { label: 'Reviewed', className: 'border-sky-300 bg-sky-50 text-sky-900' },
-  actioned: { label: 'Actioned', className: 'border-emerald-300 bg-emerald-50 text-emerald-900' },
+  new: { label: 'New', className: 'bg-[#FDF1D6] text-[#9A6300]' },
+  reviewed: { label: 'Reviewed', className: 'bg-[#E4EFF7] text-[#163244]' },
+  actioned: { label: 'Actioned', className: 'bg-[#E2F5EA] text-[#146C43]' },
 };
 
 const ALL_STATUSES: TipStatus[] = ['new', 'reviewed', 'actioned'];
@@ -102,11 +102,13 @@ export function TipsInbox() {
   const filtered = filter === 'all' ? tips : tips.filter((t) => t.tip_status === filter);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 p-4">
+    <div className="mx-auto max-w-4xl space-y-5 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Anonymous Tips Inbox</h1>
-          <p className="mt-0.5 text-sm text-slate-600">
+          <h1 className="text-xl font-bold tracking-tight text-[#162B3A]">
+            Anonymous Tips Inbox
+          </h1>
+          <p className="mt-0.5 text-sm text-[#5B7080]">
             Admin-only triage. Sender identity, EXIF metadata, and exact timestamps are not stored
             by the app.
           </p>
@@ -117,7 +119,11 @@ export function TipsInbox() {
         </Button>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter tips by status">
+      <div
+        className="inline-flex flex-wrap gap-1 rounded-full bg-white p-1 shadow-[0_4px_20px_rgba(15,35,50,0.05)]"
+        role="tablist"
+        aria-label="Filter tips by status"
+      >
         {(['all', 'new', 'reviewed', 'actioned'] as const).map((key) => {
           const active = filter === key;
           const label = key === 'all' ? 'All' : STATUS_META[key].label;
@@ -128,10 +134,10 @@ export function TipsInbox() {
               role="tab"
               aria-selected={active}
               onClick={() => setFilter(key)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 active
-                  ? 'border-slate-900 bg-slate-900 text-white'
-                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'bg-[#163244] text-white'
+                  : 'text-[#5B7080] hover:text-[#162B3A]'
               }`}
             >
               {label} ({counts[key]})
@@ -214,10 +220,10 @@ export function TipsInbox() {
                               type="button"
                               disabled={isUpdating || selected}
                               onClick={() => void updateStatus(tip.tip_id, status)}
-                              className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed ${
+                              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed ${
                                 selected
-                                  ? 'border-slate-900 bg-slate-900 text-white'
-                                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50'
+                                  ? 'bg-[#163244] text-white'
+                                  : 'bg-[#EEF3F5] text-[#5B7080] hover:bg-[#DCE5E9] disabled:opacity-50'
                               }`}
                             >
                               {STATUS_META[status].label}
@@ -252,7 +258,7 @@ export function TipsInbox() {
 
       {previewUrl && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Tip photo preview"
@@ -260,7 +266,7 @@ export function TipsInbox() {
             if (e.target === e.currentTarget) setPreviewUrl(null);
           }}
         >
-          <div className="relative max-h-[90vh] max-w-2xl overflow-hidden rounded-xl bg-white p-2 shadow-2xl">
+          <div className="relative max-h-[90vh] max-w-2xl overflow-hidden rounded-2xl bg-white p-2 shadow-[0_12px_40px_rgba(15,35,50,0.3)]">
             <button
               type="button"
               onClick={() => setPreviewUrl(null)}

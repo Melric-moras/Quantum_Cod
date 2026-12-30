@@ -121,12 +121,12 @@ export function StartDuty() {
 
   if (!activeShift) {
     return (
-      <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-700 shadow-sm">
-        <span>No active shift right now — view upcoming shifts in <strong>My Schedule</strong></span>
+      <div className="flex items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 text-xs text-[#5B7080] shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
+        <span>No active shift right now — view upcoming shifts in <strong className="text-[#162B3A]">My Schedule</strong></span>
         <button
           type="button"
           onClick={() => void loadCurrentShift()}
-          className="shrink-0 rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+          className="shrink-0 rounded-full p-1.5 text-[#7C909E] hover:bg-[#EEF3F5] hover:text-[#163244]"
           aria-label="Refresh active shift"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -136,7 +136,7 @@ export function StartDuty() {
   }
 
   return (
-    <Card className="border-emerald-400 bg-emerald-50 p-3.5">
+    <Card className="bg-[#E2F5EA] p-4">
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-sm font-bold text-slate-900">

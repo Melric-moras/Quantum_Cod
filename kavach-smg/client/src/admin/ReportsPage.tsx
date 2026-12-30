@@ -370,7 +370,7 @@ export function ReportsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5 p-4">
+    <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
       <style>{PRINT_STYLES}</style>
 
       {/* Print-only executive header */}
@@ -390,8 +390,10 @@ export function ReportsPage() {
       {/* 1. Compact Command Header */}
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">District Analytics &amp; Reports</h1>
-          <p className="mt-0.5 text-sm text-slate-600">
+          <h1 className="text-xl font-bold tracking-tight text-[#162B3A]">
+            District Analytics &amp; Reports
+          </h1>
+          <p className="mt-0.5 text-sm text-[#5B7080]">
             Checkpost-wise traffic, violation analysis, and official exports (IST).
           </p>
         </div>
@@ -420,11 +422,7 @@ export function ReportsPage() {
             <Download className="mr-1.5 h-4 w-4" aria-hidden="true" />
             Cases CSV
           </Button>
-          <Button
-            disabled={loading}
-            onClick={() => window.print()}
-            className="bg-slate-900 text-white hover:bg-slate-800"
-          >
+          <Button disabled={loading} onClick={() => window.print()}>
             <Printer className="mr-1.5 h-4 w-4" aria-hidden="true" />
             Print / Save PDF
           </Button>
@@ -432,13 +430,14 @@ export function ReportsPage() {
       </div>
 
       {/* Quick Time-Interval Filter Bar */}
-      <Card className="no-print space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+      <Card className="no-print space-y-3.5 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Quick IST Date Presets */}
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="IST date presets">
-            <span className="mr-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-              Range:
-            </span>
+          {/* Segmented pill range selector */}
+          <div
+            className="inline-flex flex-wrap items-center gap-1 rounded-full bg-[#EEF3F5] p-1"
+            role="group"
+            aria-label="IST date presets"
+          >
             {DATE_PRESETS.map((p) => {
               const active = datePreset === p.key;
               return (
@@ -446,9 +445,9 @@ export function ReportsPage() {
                   key={p.key}
                   type="button"
                   onClick={() => applyDatePreset(p.key)}
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${active
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${active
+                    ? 'bg-[#163244] text-white'
+                    : 'text-[#5B7080] hover:text-[#162B3A]'
                     }`}
                 >
                   {p.label}
@@ -459,12 +458,12 @@ export function ReportsPage() {
 
           {/* Shift / Time-of-Day Window */}
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Shift window filter">
-            <Clock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+            <Clock className="h-3.5 w-3.5 text-[#7C909E]" aria-hidden="true" />
             <select
               value={shiftWindow}
               onChange={(e) => setShiftWindow(e.target.value as ShiftWindow)}
               aria-label="Filter by time-of-day shift window"
-              className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800"
+              className="rounded-full border border-transparent bg-[#EEF3F5] px-4 py-2 text-xs font-medium text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
             >
               {SHIFT_WINDOWS.map((sw) => (
                 <option key={sw.key} value={sw.key}>
@@ -475,9 +474,9 @@ export function ReportsPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 border-t border-dashed border-[#DCE5E9] pt-3.5 sm:grid-cols-2 lg:grid-cols-4">
           <label className="block">
-            <span className="text-xs font-semibold text-slate-700">From Date (IST)</span>
+            <span className="text-xs font-semibold text-[#5B7080]">From Date (IST)</span>
             <Input
               type="date"
               value={fromDate}
@@ -485,11 +484,11 @@ export function ReportsPage() {
                 setFromDate(e.target.value);
                 setDatePreset('custom');
               }}
-              className="mt-1 text-xs"
+              className="mt-1.5 text-xs"
             />
           </label>
           <label className="block">
-            <span className="text-xs font-semibold text-slate-700">To Date (IST)</span>
+            <span className="text-xs font-semibold text-[#5B7080]">To Date (IST)</span>
             <Input
               type="date"
               value={toDate}
@@ -497,15 +496,15 @@ export function ReportsPage() {
                 setToDate(e.target.value);
                 setDatePreset('custom');
               }}
-              className="mt-1 text-xs"
+              className="mt-1.5 text-xs"
             />
           </label>
           <label className="block">
-            <span className="text-xs font-semibold text-slate-700">Checkpost</span>
+            <span className="text-xs font-semibold text-[#5B7080]">Checkpost</span>
             <select
               value={postFilter}
               onChange={(e) => setPostFilter(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
+              className="mt-1.5 w-full rounded-full border border-transparent bg-[#EEF3F5] px-4 py-2 text-xs text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
             >
               <option value="all">All checkposts</option>
               {posts.map((p) => (
@@ -516,11 +515,11 @@ export function ReportsPage() {
             </select>
           </label>
           <label className="block">
-            <span className="text-xs font-semibold text-slate-700">Police Station</span>
+            <span className="text-xs font-semibold text-[#5B7080]">Police Station</span>
             <select
               value={stationFilter}
               onChange={(e) => setStationFilter(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
+              className="mt-1.5 w-full rounded-full border border-transparent bg-[#EEF3F5] px-4 py-2 text-xs text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
             >
               <option value="all">All stations</option>
               {stations.map((s) => (
@@ -533,16 +532,18 @@ export function ReportsPage() {
         </div>
       </Card>
 
-      {/* 2. Executive KPI Summary Strip (5 Cards) */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <Card className="print-break-avoid rounded-xl border border-slate-200 bg-white p-4">
+      {/* 2. Executive KPI Summary Strip (5 Airy Cards) */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Card className="print-break-avoid p-5">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-xs font-semibold text-slate-600">Total Vehicles Checked</p>
-            <CarFront className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+            <p className="text-xs font-medium text-[#5B7080]">Total Vehicles Checked</p>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EEF3F5] text-[#163244]">
+              <CarFront className="h-4 w-4" aria-hidden="true" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-slate-900">{summary.total}</p>
-          <p className="mt-1 flex items-center gap-2 text-[11px] font-medium text-slate-600">
-            <span className="inline-flex items-center gap-0.5 text-emerald-700">
+          <p className="mt-2 text-2xl font-bold tabular-nums text-[#162B3A]">{summary.total}</p>
+          <p className="mt-1 flex items-center gap-2 text-[11px] font-medium text-[#7C909E]">
+            <span className="inline-flex items-center gap-0.5 text-[#146C43]">
               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               {summary.entries} Entry
             </span>
@@ -554,77 +555,90 @@ export function ReportsPage() {
           </p>
         </Card>
 
-        <Card className="print-break-avoid rounded-xl border border-slate-200 bg-white p-4">
+        <Card className="print-break-avoid p-5">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-xs font-semibold text-slate-600">Violations / Flagged</p>
-            <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+            <p className="text-xs font-medium text-[#5B7080]">Violations / Flagged</p>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FCE6E6] text-[#A12323]">
+              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+            </span>
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <p className="text-2xl font-bold tabular-nums text-rose-700">{summary.violations}</p>
-            <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold tabular-nums text-rose-800">
+          <div className="mt-2 flex flex-wrap items-baseline gap-2">
+            <p className="text-2xl font-bold tabular-nums text-[#A12323]">{summary.violations}</p>
+            <span className="rounded-full bg-[#FCE6E6] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[#A12323]">
               {summary.flagRate}% flag rate
             </span>
           </div>
-          <p className="mt-1 text-[11px] font-medium text-slate-600">
+          <p className="mt-1 text-[11px] font-medium text-[#7C909E]">
             {summary.seizedCount} Seized • {summary.emergencyCount} Emergency
             {summary.legacyHoldCount > 0 ? ` (+${summary.legacyHoldCount} hold)` : ''}
           </p>
         </Card>
 
-        <Card className="print-break-avoid rounded-xl border border-slate-200 bg-white p-4">
+        <Card className="print-break-avoid p-5">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-xs font-semibold text-slate-600">Total Seized Cash</p>
-            <IndianRupee className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+            <p className="text-xs font-medium text-[#5B7080]">Total Seized Cash</p>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E2F5EA] text-[#146C43]">
+              <IndianRupee className="h-4 w-4" aria-hidden="true" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-slate-900">
+          <p className="mt-2 text-2xl font-bold tabular-nums text-[#162B3A]">
             {formatINR(summary.seizedCash)}
           </p>
-          <p className="mt-1 text-[11px] font-medium text-slate-600">
+          <p className="mt-1 text-[11px] font-medium text-[#7C909E]">
             {summary.cashCases} cash case{summary.cashCases === 1 ? '' : 's'} (non-rejected)
           </p>
         </Card>
 
-        <Card className="print-break-avoid rounded-xl border border-slate-200 bg-white p-4">
+        <Card className="print-break-avoid p-5">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-xs font-semibold text-slate-600">Checkposts Reporting</p>
-            <MapPin className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+            <p className="text-xs font-medium text-[#5B7080]">Checkposts Reporting</p>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E4EFF7] text-[#163244]">
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-slate-900">
-            {reportingPostsCount} <span className="text-base font-semibold text-slate-400">/ {scopedPosts.length}</span>
+          <p className="mt-2 text-2xl font-bold tabular-nums text-[#162B3A]">
+            {reportingPostsCount}{' '}
+            <span className="text-base font-semibold text-[#7C909E]">/ {scopedPosts.length}</span>
           </p>
-          <p className="mt-1 text-[11px] font-medium text-slate-600">
+          <p className="mt-1 text-[11px] font-medium text-[#7C909E]">
             posts active in selected window
           </p>
         </Card>
 
         <Card
-          className={`print-break-avoid rounded-xl border p-4 ${summary.pendingApprovals > 0
-            ? 'border-amber-300 bg-amber-50/70'
-            : 'border-slate-200 bg-white'
-            }`}
+          className={`print-break-avoid p-5 ${
+            summary.pendingApprovals > 0 ? 'bg-[#FDF1D6]' : 'bg-white'
+          }`}
         >
           <div className="flex items-start justify-between gap-2">
             <p
-              className={`text-xs font-semibold ${summary.pendingApprovals > 0 ? 'text-amber-900' : 'text-slate-600'
-                }`}
+              className={`text-xs font-medium ${
+                summary.pendingApprovals > 0 ? 'text-[#9A6300]' : 'text-[#5B7080]'
+              }`}
             >
               Pending Approvals
             </p>
-            <Clock
-              className={`h-4 w-4 shrink-0 ${summary.pendingApprovals > 0 ? 'text-amber-700' : 'text-slate-500'
-                }`}
-              aria-hidden="true"
-            />
+            <span
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                summary.pendingApprovals > 0
+                  ? 'bg-white/75 text-[#9A6300]'
+                  : 'bg-[#EEF3F5] text-[#5B7080]'
+              }`}
+            >
+              <Clock className="h-4 w-4" aria-hidden="true" />
+            </span>
           </div>
           <p
-            className={`mt-2 text-2xl font-bold tabular-nums ${summary.pendingApprovals > 0 ? 'text-amber-950' : 'text-slate-900'
-              }`}
+            className={`mt-2 text-2xl font-bold tabular-nums ${
+              summary.pendingApprovals > 0 ? 'text-[#734A00]' : 'text-[#162B3A]'
+            }`}
           >
             {summary.pendingApprovals}
           </p>
           <p
-            className={`mt-1 text-[11px] font-medium ${summary.pendingApprovals > 0 ? 'text-amber-900' : 'text-slate-600'
-              }`}
+            className={`mt-1 text-[11px] font-medium ${
+              summary.pendingApprovals > 0 ? 'text-[#9A6300]' : 'text-[#7C909E]'
+            }`}
           >
             {summary.pendingApprovals > 0 ? 'Awaiting SP / DEO decision' : 'All cases reviewed'}
           </p>
@@ -659,14 +673,14 @@ export function ReportsPage() {
               <div className="no-print flex flex-wrap items-center gap-2">
                 <div className="relative">
                   <Search
-                    className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400"
+                    className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#7C909E]"
                     aria-hidden="true"
                   />
                   <Input
                     value={postSearch}
                     onChange={(e) => setPostSearch(e.target.value)}
                     placeholder="Filter checkpost or station..."
-                    className="h-8 w-52 pl-8 text-xs"
+                    className="h-9 w-52 bg-white pl-8 text-xs shadow-xs"
                   />
                 </div>
 
@@ -674,7 +688,7 @@ export function ReportsPage() {
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
                   aria-label="Sort checkposts"
-                  className="h-8 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800"
+                  className="h-9 rounded-full border border-transparent bg-white px-4 text-xs font-medium text-[#162B3A] shadow-xs focus:border-[#C99A2E] focus:outline-none"
                 >
                   <option value="violations">Most Violations</option>
                   <option value="vehicles">Most Vehicles</option>
@@ -682,13 +696,13 @@ export function ReportsPage() {
                   <option value="name">Name (A–Z)</option>
                 </select>
 
-                <div className="inline-flex overflow-hidden rounded-md border border-slate-300 bg-white">
+                <div className="inline-flex rounded-full bg-white p-1 shadow-xs">
                   <button
                     type="button"
                     onClick={() => setPostView('cards')}
-                    className={`inline-flex h-8 items-center gap-1 px-2.5 text-xs font-semibold ${postView === 'cards'
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:bg-slate-50'
+                    className={`inline-flex h-7 items-center gap-1 rounded-full px-3 text-xs font-semibold transition-colors ${postView === 'cards'
+                      ? 'bg-[#163244] text-white'
+                      : 'text-[#5B7080] hover:text-[#162B3A]'
                       }`}
                     aria-pressed={postView === 'cards'}
                   >
@@ -698,9 +712,9 @@ export function ReportsPage() {
                   <button
                     type="button"
                     onClick={() => setPostView('table')}
-                    className={`inline-flex h-8 items-center gap-1 border-l border-slate-300 px-2.5 text-xs font-semibold ${postView === 'table'
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:bg-slate-50'
+                    className={`inline-flex h-7 items-center gap-1 rounded-full px-3 text-xs font-semibold transition-colors ${postView === 'table'
+                      ? 'bg-[#163244] text-white'
+                      : 'text-[#5B7080] hover:text-[#162B3A]'
                       }`}
                     aria-pressed={postView === 'table'}
                   >
@@ -712,11 +726,11 @@ export function ReportsPage() {
             </div>
 
             {visibleRollups.length === 0 ? (
-              <Card className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+              <Card className="p-8 text-center text-sm text-[#7C909E]">
                 No checkposts match your search filter.
               </Card>
             ) : postView === 'cards' ? (
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {visibleRollups.map((r) => {
                   const clearPct = r.total > 0 ? Math.round((r.clear_count / r.total) * 100) : 0;
                   const emergCount = r.emergency_count + r.legacy_hold_count;
@@ -725,79 +739,79 @@ export function ReportsPage() {
 
                   const activityBadge =
                     r.seized_count > 0
-                      ? { label: 'Seizures', cls: 'border-rose-200 bg-rose-50 text-rose-800' }
+                      ? { label: 'Seizures', cls: 'bg-[#FCE6E6] text-[#A12323]' }
                       : r.total > 0
-                        ? { label: 'Active', cls: 'border-emerald-200 bg-emerald-50 text-emerald-800' }
-                        : { label: '0 Checks', cls: 'border-slate-200 bg-slate-100 text-slate-600' };
+                        ? { label: 'Active', cls: 'bg-[#E2F5EA] text-[#146C43]' }
+                        : { label: '0 Checks', cls: 'bg-[#EEF3F5] text-[#5B7080]' };
 
                   return (
                     <button
                       key={r.checkpost_id}
                       type="button"
                       onClick={() => setSelectedPostId(r.checkpost_id)}
-                      className="print-break-avoid group flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition-all hover:border-slate-400 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-900"
+                      className="print-break-avoid group flex h-full flex-col justify-between rounded-2xl bg-white p-5 text-left shadow-[0_4px_20px_rgba(15,35,50,0.05)] transition-shadow hover:shadow-[0_8px_28px_rgba(15,35,50,0.09)] focus:outline-none focus:ring-2 focus:ring-[#C99A2E]/45"
                     >
-                      <div className="space-y-3">
+                      <div className="space-y-3.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <h3 className="truncate text-sm font-bold text-slate-900 group-hover:text-slate-950">
+                            <h3 className="truncate text-sm font-semibold text-[#162B3A]">
                               {r.checkpost_name}
                             </h3>
-                            <p className="truncate text-[11px] text-slate-500">
+                            <p className="truncate text-[11px] text-[#7C909E]">
                               {r.station_name ?? 'No station'} · {r.taluk} Taluk
                             </p>
                           </div>
                           <span
-                            className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${activityBadge.cls}`}
+                            className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${activityBadge.cls}`}
                           >
                             {activityBadge.label}
                           </span>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-3 border-y border-slate-100 py-2.5 text-xs">
+                        <div className="grid grid-cols-2 gap-3 border-t border-dashed border-[#DCE5E9] pt-3 text-xs">
                           <div>
-                            <p className="text-[11px] text-slate-500">Vehicles Passed</p>
-                            <p className="text-lg font-bold tabular-nums text-slate-900">
+                            <p className="text-[11px] text-[#7C909E]">Vehicles Passed</p>
+                            <p className="text-xl font-bold tabular-nums text-[#162B3A]">
                               {r.total}
                             </p>
-                            <p className="text-[10px] text-slate-500">
+                            <p className="text-[10px] text-[#5B7080]">
                               ↑ {r.entries} in · ↓ {r.exits} out
                             </p>
                           </div>
                           <div>
-                            <p className="text-[11px] text-slate-500">Seized Cash</p>
-                            <p className="text-lg font-bold tabular-nums text-slate-900">
+                            <p className="text-[11px] text-[#7C909E]">Seized Cash</p>
+                            <p className="text-xl font-bold tabular-nums text-[#162B3A]">
                               {formatINR(r.seized_cash)}
                             </p>
-                            <p className="text-[10px] text-slate-500">
+                            <p className="text-[10px] text-[#5B7080]">
                               {r.open_cases} open case{r.open_cases === 1 ? '' : 's'}
                             </p>
                           </div>
                         </div>
 
                         {/* Violation pills */}
-                        <div className="flex flex-wrap gap-1.5 text-[10px] font-bold">
+                        <div className="flex flex-wrap gap-1.5 text-[10px] font-semibold">
                           <span
-                            className={`rounded-full border px-2 py-0.5 ${r.seized_count > 0
-                              ? 'border-rose-300 bg-rose-50 text-rose-800'
-                              : 'border-slate-200 bg-slate-50 text-slate-500'
+                            className={`rounded-full px-2.5 py-0.5 ${r.seized_count > 0
+                              ? 'bg-[#FCE6E6] text-[#A12323]'
+                              : 'bg-[#EEF3F5] text-[#5B7080]'
                               }`}
                           >
                             Seized ({r.seized_count})
                           </span>
                           <span
-                            className={`rounded-full border px-2 py-0.5 ${emergCount > 0
-                              ? 'border-amber-300 bg-amber-50 text-amber-900'
-                              : 'border-slate-200 bg-slate-50 text-slate-500'
+                            className={`rounded-full px-2.5 py-0.5 ${emergCount > 0
+                              ? 'bg-[#FDF1D6] text-[#9A6300]'
+                              : 'bg-[#EEF3F5] text-[#5B7080]'
                               }`}
                           >
                             Emergency ({emergCount})
                           </span>
                           {r.route_deviations !== null && (
                             <span
-                              className={`rounded-full border px-2 py-0.5 ${r.route_deviations > 0
-                                ? 'border-orange-300 bg-orange-50 text-orange-900'
-                                : 'border-slate-200 bg-slate-50 text-slate-500'
+                              className={`rounded-full px-2.5 py-0.5 ${r.route_deviations > 0
+                                ? 'bg-[#FDF1D6] text-[#9A6300]'
+                                : 'bg-[#EEF3F5] text-[#5B7080]'
                                 }`}
                             >
                               Route Deviations ({r.route_deviations})
@@ -805,32 +819,32 @@ export function ReportsPage() {
                           )}
                         </div>
 
-                        {/* Clear vs Flagged thin stacked progress bar */}
+                        {/* Clear vs Flagged sleek progress bar */}
                         <div className="space-y-1">
-                          <div className="flex items-center justify-between text-[10px] text-slate-500">
+                          <div className="flex items-center justify-between text-[10px] text-[#7C909E]">
                             <span>Clear vs. Flagged</span>
-                            <span className="tabular-nums font-semibold text-slate-700">
+                            <span className="tabular-nums font-semibold text-[#5B7080]">
                               {r.total > 0 ? `${clearPct}% clear` : 'No data'}
                             </span>
                           </div>
-                          <div className="flex h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                          <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-[#EEF3F5]">
                             {r.total > 0 && (
                               <>
                                 <div className="h-full bg-emerald-500" style={{ width: `${clearPct}%` }} />
-                                <div className="h-full bg-amber-500" style={{ width: `${emergPct}%` }} />
-                                <div className="h-full bg-rose-600" style={{ width: `${seizedPct}%` }} />
+                                <div className="h-full bg-[#C99A2E]" style={{ width: `${emergPct}%` }} />
+                                <div className="h-full bg-[#B42318]" style={{ width: `${seizedPct}%` }} />
                               </>
                             )}
                           </div>
                         </div>
                       </div>
 
-                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px]">
-                        <span className="truncate text-slate-500">
+                      <div className="mt-4 flex items-center justify-between gap-2 border-t border-dashed border-[#DCE5E9] pt-3 text-[11px]">
+                        <span className="truncate tabular-nums text-[#7C909E]">
                           Last: {r.last_check_at ? formatIST(r.last_check_at) : '—'}
                         </span>
-                        <span className="no-print inline-flex shrink-0 items-center gap-0.5 font-semibold text-slate-900 group-hover:translate-x-0.5 transition-transform">
-                          Click for full breakdown
+                        <span className="no-print inline-flex shrink-0 items-center gap-0.5 font-semibold text-[#C99A2E] transition-transform group-hover:translate-x-0.5">
+                          Breakdown
                           <ArrowRight className="h-3 w-3" aria-hidden="true" />
                         </span>
                       </div>
@@ -839,22 +853,22 @@ export function ReportsPage() {
                 })}
               </div>
             ) : (
-              <Card className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <Card className="overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[820px] divide-y divide-slate-200 text-left text-xs">
-                    <thead className="bg-slate-50 font-semibold uppercase tracking-wide text-slate-600">
+                  <table className="w-full min-w-[820px] text-left text-xs">
+                    <thead className="bg-[#F4F8F9] font-semibold uppercase tracking-wide text-[#5B7080]">
                       <tr>
-                        <th className="px-4 py-2.5">Checkpost</th>
-                        <th className="px-3 py-2.5">Status</th>
-                        <th className="px-3 py-2.5">Vehicles</th>
-                        <th className="px-3 py-2.5">Violations</th>
-                        <th className="px-3 py-2.5">Clear Ratio</th>
-                        <th className="px-3 py-2.5">Seized Cash</th>
-                        <th className="px-3 py-2.5">Last Check (IST)</th>
-                        <th className="no-print px-3 py-2.5 text-right">Details</th>
+                        <th className="px-4 py-3">Checkpost</th>
+                        <th className="px-3 py-3">Status</th>
+                        <th className="px-3 py-3">Vehicles</th>
+                        <th className="px-3 py-3">Violations</th>
+                        <th className="px-3 py-3">Clear Ratio</th>
+                        <th className="px-3 py-3">Seized Cash</th>
+                        <th className="px-3 py-3">Last Check (IST)</th>
+                        <th className="no-print px-3 py-3 text-right">Details</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 bg-white">
+                    <tbody className="divide-y divide-[#EEF3F5] bg-white">
                       {visibleRollups.map((r) => {
                         const clearPct = r.total > 0 ? Math.round((r.clear_count / r.total) * 100) : 0;
                         const emergCount = r.emergency_count + r.legacy_hold_count;
@@ -940,13 +954,13 @@ export function ReportsPage() {
 
           {/* 4. District Visual Insights Row (2-Column Grid) */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Card className="print-break-avoid rounded-xl border border-slate-200 bg-white p-4">
+            <Card className="print-break-avoid p-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">
+                  <h2 className="text-base font-semibold text-[#162B3A]">
                     Traffic &amp; Violations Over Time
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#7C909E]">
                     {useHourly
                       ? 'Bucketed by IST hour (00:00–23:00)'
                       : 'Bucketed by IST calendar date'}
@@ -956,12 +970,12 @@ export function ReportsPage() {
               <StackedTrafficChart buckets={timeBuckets} useHourly={useHourly} />
             </Card>
 
-            <Card className="print-break-avoid space-y-5 rounded-xl border border-slate-200 bg-white p-4">
+            <Card className="print-break-avoid space-y-5 p-5">
               <div>
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className="text-base font-semibold text-[#162B3A]">
                   Vehicle Mix &amp; Seizure Reasons
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#7C909E]">
                   Breakdown across {filteredInspections.length} inspection(s) and{' '}
                   {filteredCases.length} case(s).
                 </p>
@@ -969,14 +983,14 @@ export function ReportsPage() {
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div className="space-y-2.5">
-                  <h3 className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-[#5B7080]">
                     Vehicle Types
                   </h3>
                   <HorizontalMixBars items={vehicleMix} emptyText="No vehicles in range." />
                 </div>
 
-                <div className="space-y-2.5 sm:border-l sm:border-slate-100 sm:pl-5">
-                  <h3 className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                <div className="space-y-2.5 sm:border-l sm:border-dashed sm:border-[#DCE5E9] sm:pl-5">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-[#5B7080]">
                     Violation / Case Reasons
                   </h3>
                   <HorizontalMixBars items={reasonMix} emptyText="No cases in range." />
@@ -986,15 +1000,15 @@ export function ReportsPage() {
           </div>
 
           {/* 6. Clean Tabbed District Logs (Bottom Section) */}
-          <Card className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3">
-              <div className="flex gap-1.5">
+          <Card className="overflow-hidden">
+            <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-[#DCE5E9] bg-[#F4F8F9] px-5 py-3">
+              <div className="inline-flex rounded-full bg-white p-1 shadow-xs">
                 <button
                   type="button"
                   onClick={() => setLogTab('cases')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${logTab === 'cases'
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-700 hover:bg-slate-200'
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${logTab === 'cases'
+                    ? 'bg-[#163244] text-white'
+                    : 'text-[#5B7080] hover:text-[#162B3A]'
                     }`}
                 >
                   Cases ({tableCases.length})
@@ -1002,9 +1016,9 @@ export function ReportsPage() {
                 <button
                   type="button"
                   onClick={() => setLogTab('inspections')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${logTab === 'inspections'
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-700 hover:bg-slate-200'
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${logTab === 'inspections'
+                    ? 'bg-[#163244] text-white'
+                    : 'text-[#5B7080] hover:text-[#162B3A]'
                     }`}
                 >
                   All Inspections ({tableInspections.length})
@@ -1012,7 +1026,11 @@ export function ReportsPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-1" role="group" aria-label="Filter log result">
+                <div
+                  className="inline-flex items-center gap-1 rounded-full bg-white p-1 shadow-xs"
+                  role="group"
+                  aria-label="Filter log result"
+                >
                   {RESULT_FILTERS.map((rf) => {
                     const active = logResult === rf.key;
                     return (
@@ -1020,9 +1038,9 @@ export function ReportsPage() {
                         key={rf.key}
                         type="button"
                         onClick={() => setLogResult(rf.key)}
-                        className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${active
-                          ? 'border-slate-900 bg-slate-900 text-white'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${active
+                          ? 'bg-[#163244] text-white'
+                          : 'text-[#5B7080] hover:text-[#162B3A]'
                           }`}
                       >
                         {rf.label}
@@ -1033,14 +1051,14 @@ export function ReportsPage() {
 
                 <div className="relative">
                   <Search
-                    className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400"
+                    className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#7C909E]"
                     aria-hidden="true"
                   />
                   <Input
                     value={logSearch}
                     onChange={(e) => setLogSearch(e.target.value)}
                     placeholder="Search vehicle, post, officer, route..."
-                    className="h-8 w-56 pl-8 text-xs"
+                    className="h-9 w-56 bg-white pl-8 text-xs shadow-xs"
                   />
                 </div>
               </div>

@@ -317,12 +317,12 @@ export function PostForm({
 
   const mapSection = (
     <div
-      className={`overflow-hidden rounded-lg border border-slate-300 bg-white ${
+      className={`overflow-hidden rounded-2xl bg-[#EEF3F5] ${
         enlarged ? 'flex h-full flex-col' : ''
       }`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-1.5 text-xs">
-        <span className="font-medium text-slate-700">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F4F8F9] px-3.5 py-2 text-xs">
+        <span className="font-medium text-[#5B7080]">
           Click anywhere on the map to pin location
         </span>
         <div className="flex items-center gap-1.5">
@@ -330,7 +330,7 @@ export function PostForm({
             variant="secondary"
             onClick={handleUseMyLocation}
             disabled={locating}
-            className="px-2.5 py-1 text-xs"
+            className="px-3 py-1 text-xs"
           >
             <Crosshair className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
             {locating ? 'Locating...' : 'Use my location'}
@@ -338,7 +338,7 @@ export function PostForm({
           <button
             type="button"
             onClick={() => setEnlarged((prev) => !prev)}
-            className="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white p-1.5 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+            className="inline-flex items-center justify-center rounded-full bg-white p-1.5 text-[#163244] shadow-xs hover:bg-[#EEF3F5]"
             aria-label={enlarged ? 'Minimize map' : 'Enlarge map'}
             title={enlarged ? 'Minimize map' : 'Enlarge map'}
           >
@@ -463,7 +463,7 @@ export function PostForm({
           <select
             value={checkpostType}
             onChange={(e) => setCheckpostType(e.target.value as CheckpostType)}
-            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+            className="mt-1 w-full rounded-full border border-transparent bg-[#EEF3F5] px-4 py-2 text-sm text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
           >
             <option value="border">Border</option>
             <option value="highway">Highway</option>
@@ -472,11 +472,11 @@ export function PostForm({
         </label>
 
         <label className="block">
-          <span className="text-xs font-semibold text-slate-700">Priority</span>
+          <span className="text-xs font-semibold text-[#5B7080]">Priority</span>
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value as Priority)}
-            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+            className="mt-1 w-full rounded-full border border-transparent bg-[#EEF3F5] px-4 py-2 text-sm text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
           >
             <option value="high">High</option>
             <option value="medium">Medium</option>
@@ -486,7 +486,7 @@ export function PostForm({
       </div>
 
       {/* Upgrade 4: Assign Existing Officers to Checkpost */}
-      <section className="space-y-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+      <section className="space-y-2.5 rounded-2xl bg-[#F4F8F9] p-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <Users className="h-4 w-4 text-slate-700" aria-hidden="true" />
@@ -561,7 +561,7 @@ export function PostForm({
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-[1px]"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/50 p-3"
       role="dialog"
       aria-modal="true"
       aria-labelledby="post-form-title"
@@ -570,27 +570,27 @@ export function PostForm({
       }}
     >
       <div
-        className={`flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl transition-all ${
+        className={`flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_12px_40px_rgba(15,35,50,0.22)] transition-all ${
           enlarged ? 'h-[92vh] w-[96vw] max-w-none' : 'max-h-[92vh] w-full max-w-2xl'
         }`}
       >
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3.5">
+        <div className="flex shrink-0 items-center justify-between gap-3 bg-[#163244] px-5 py-4 text-white">
           <div className="flex items-center gap-3">
             {enlarged && (
               <Button
                 variant="secondary"
                 onClick={() => setEnlarged(false)}
-                className="px-2.5 py-1.5 text-xs"
+                className="px-3 py-1.5 text-xs"
               >
                 <ArrowLeft className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
                 Back / Minimize
               </Button>
             )}
             <div>
-              <h2 id="post-form-title" className="text-base font-bold text-slate-900">
+              <h2 id="post-form-title" className="text-base font-semibold text-white">
                 {isEdit ? 'Edit Checkpost' : 'Add Checkpost'}
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-white/70">
                 Click on the map or use GPS to set coordinates, then assign existing officers.
               </p>
             </div>
@@ -599,7 +599,7 @@ export function PostForm({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            className="rounded-full p-1.5 text-white/75 hover:bg-[#1F4258] hover:text-white"
             aria-label="Close form"
           >
             <X className="h-4 w-4" />
@@ -623,7 +623,7 @@ export function PostForm({
             </div>
           </div>
 
-          <div className="flex shrink-0 justify-end gap-2.5 border-t border-slate-200 bg-slate-50 px-5 py-3">
+          <div className="flex shrink-0 justify-end gap-2.5 border-t border-dashed border-[#DCE5E9] bg-[#F4F8F9] px-5 py-3.5">
             <Button variant="secondary" onClick={onClose}>
               Cancel
             </Button>

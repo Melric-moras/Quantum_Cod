@@ -212,15 +212,15 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
         aria-hidden="true"
       />
       <aside
-        className="fixed inset-y-0 right-0 z-[1000] flex w-full max-w-2xl flex-col border-l border-slate-200 bg-white shadow-2xl"
+        className="fixed inset-y-0 right-0 z-[1000] flex w-full max-w-2xl flex-col bg-[#EBF1F3] shadow-[0_8px_40px_rgba(15,35,50,0.2)]"
         role="dialog"
         aria-modal="true"
         aria-label={`Case #${caseRow.case_no} details`}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4">
+        <div className="flex items-start justify-between gap-3 bg-[#163244] px-5 py-4 text-white">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded bg-slate-900 px-2 py-0.5 text-xs font-bold text-white">
+              <span className="rounded-full bg-[#C99A2E] px-2.5 py-0.5 text-xs font-semibold text-white">
                 Case #{caseRow.case_no}
               </span>
               <span
@@ -239,14 +239,14 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
               >
                 {approvalMeta.label}
               </span>
-              <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-xs font-medium capitalize text-slate-700">
+              <span className="rounded-full bg-[#EEF3F5] px-2.5 py-0.5 text-xs font-medium capitalize text-[#163244]">
                 {caseRow.case_status}
               </span>
             </div>
-            <h2 className="mt-2 font-mono text-lg font-bold text-slate-900">
+            <h2 className="mt-2 font-mono text-lg font-bold text-white">
               {caseRow.vehicle_no} · <span className="font-sans text-base font-semibold capitalize">{caseRow.reason.replace('_', ' ')}</span>
             </h2>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-slate-300">
               {insp.checkpost_name} · Recorded by <strong>{insp.officer_name}</strong> ·{' '}
               {formatIST(insp.inspected_at)}
             </p>
@@ -254,16 +254,16 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-900"
+            className="rounded-full p-1.5 text-white/75 hover:bg-[#1F4258] hover:text-white"
             aria-label="Close case drawer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto p-5 text-xs">
-          <div className="flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-sky-950">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
+        <div className="flex-1 space-y-4 overflow-y-auto p-5 text-xs">
+          <div className="flex items-start gap-2 rounded-2xl bg-[#E4EFF7] px-4 py-3 text-[#163244]">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#163244]" aria-hidden="true" />
             <p>
               <strong>Advisory notice:</strong> Automated rule thresholds and OCR suggestions only
               raise advisory flags. An authorised officer must review and confirm every hold,
@@ -306,8 +306,8 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
           )}
 
           {/* Decision controls */}
-          <section className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
-            <h3 className="text-sm font-bold text-slate-900">Decision &amp; Assignment</h3>
+          <section className="space-y-3 rounded-2xl bg-white p-4 shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
+            <h3 className="text-sm font-semibold text-[#162B3A]">Decision &amp; Assignment</h3>
             <div className="flex flex-wrap gap-2">
               <Button
                 disabled={saving || caseRow.approval_status === 'approved'}
@@ -350,7 +350,7 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
                     id="drawer-case-status"
                     value={caseStatus}
                     onChange={(e) => setCaseStatus(e.target.value as CaseStatus)}
-                    className="flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs capitalize text-slate-900"
+                    className="flex-1 rounded-full border border-transparent bg-[#EEF3F5] px-3.5 py-1.5 text-xs capitalize text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
                   >
                     {CASE_STATUS_OPTIONS.map((s) => (
                       <option key={s} value={s}>
@@ -380,7 +380,7 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
                     id="drawer-assign-officer"
                     value={assignedTo}
                     onChange={(e) => setAssignedTo(e.target.value)}
-                    className="flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                    className="flex-1 rounded-full border border-transparent bg-[#EEF3F5] px-3.5 py-1.5 text-xs text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
                   >
                     <option value="">Unassigned</option>
                     {activeOfficers.map((u) => (
@@ -443,7 +443,7 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
                 ))}
               </div>
             ) : (
-              <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-slate-500">
+              <p className="rounded-2xl bg-white p-3.5 text-[#7C909E] shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
                 No evidence photo attached.
               </p>
             )}
@@ -451,8 +451,8 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
 
           {/* Full Inspection Details */}
           <section className="space-y-2">
-            <h3 className="text-sm font-bold text-slate-900">Inspection Details</h3>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-slate-200 p-3.5 sm:grid-cols-3">
+            <h3 className="text-sm font-semibold text-[#162B3A]">Inspection Details</h3>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-2xl bg-white p-4 shadow-[0_4px_20px_rgba(15,35,50,0.05)] sm:grid-cols-3">
               <div>
                 <dt className="text-slate-500">Vehicle No.</dt>
                 <dd className="font-mono font-bold text-slate-900">{insp.vehicle_no}</dd>
@@ -550,7 +550,7 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
               Passengers ({insp.passengers.length})
             </h3>
             {insp.passengers.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-slate-500">
+              <p className="rounded-2xl bg-white p-3.5 text-[#7C909E] shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
                 No passenger records listed.
               </p>
             ) : (
@@ -583,7 +583,7 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
               Documents ({insp.documents.length})
             </h3>
             {insp.documents.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-slate-500">
+              <p className="rounded-2xl bg-white p-3.5 text-[#7C909E] shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
                 No document checks recorded.
               </p>
             ) : (
@@ -628,7 +628,7 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
               Cash &amp; Goods ({insp.cash_goods.length})
             </h3>
             {insp.cash_goods.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-slate-500">
+              <p className="rounded-2xl bg-white p-3.5 text-[#7C909E] shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
                 No cash or goods items recorded.
               </p>
             ) : (
@@ -671,7 +671,7 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
           <section className="space-y-2.5">
             <h3 className="text-sm font-bold text-slate-900">Action Note History</h3>
             {noteEntries.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-slate-500">
+              <p className="rounded-2xl bg-white p-3.5 text-[#7C909E] shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
                 No action notes recorded yet.
               </p>
             ) : (
@@ -695,7 +695,7 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
                 placeholder="Append chronological action note..."
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
-                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full rounded-2xl border border-transparent bg-white px-4 py-2.5 text-xs text-[#162B3A] placeholder:text-[#7C909E] shadow-[0_4px_20px_rgba(15,35,50,0.05)] focus:border-[#C99A2E] focus:outline-none focus:ring-2 focus:ring-[#C99A2E]/30"
               />
               <div className="flex justify-end">
                 <Button type="submit" disabled={saving || !noteText.trim()} className="text-xs">
@@ -717,7 +717,7 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
             if (e.target === e.currentTarget) setPreviewPhotoUrl(null);
           }}
         >
-          <div className="relative max-h-[92vh] max-w-4xl rounded-xl bg-white p-2 shadow-2xl">
+          <div className="relative max-h-[92vh] max-w-4xl rounded-lg border border-[#E2E8F0] bg-white p-2 shadow-sm">
             <button
               type="button"
               onClick={() => setPreviewPhotoUrl(null)}

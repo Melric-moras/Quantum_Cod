@@ -12,12 +12,12 @@ import type { StaffAssignment, StaffUser } from './PostDrawer';
 import PostForm from './PostForm';
 
 const STATUS_BADGE: Record<CheckpostView['status'], { label: string; className: string }> = {
-  active: { label: 'Active', className: 'border-emerald-200 bg-emerald-50 text-emerald-800' },
+  active: { label: 'Active', className: 'bg-[#E2F5EA] text-[#146C43]' },
   inactive: {
     label: 'Inactive',
-    className: 'border-amber-200 bg-amber-50 text-amber-900',
+    className: 'bg-[#FDF1D6] text-[#9A6300]',
   },
-  closed: { label: 'Closed', className: 'border-slate-200 bg-slate-100 text-slate-600' },
+  closed: { label: 'Closed', className: 'bg-[#EEF3F5] text-[#5B7080]' },
 };
 
 export function PostsPage() {
@@ -178,41 +178,36 @@ export function PostsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-slate-900">Checkposts, Officials &amp; Shifts</h1>
-          <p className="text-xs text-slate-600">
+          <h1 className="text-xl font-bold tracking-tight text-[#162B3A]">
+            Checkposts, Officials &amp; Shifts
+          </h1>
+          <p className="mt-0.5 text-xs text-[#5B7080]">
             Manage district checkposts, shift rosters, and official account activation.
           </p>
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => void loadAll()}
-            disabled={loading}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => void loadAll()} disabled={loading}>
+            <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
             Refresh
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             onClick={() => {
               setEditingPost(null);
               setShowPostForm(true);
             }}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-900 bg-slate-900 px-3 text-xs font-medium text-white hover:bg-slate-800"
           >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            <Plus className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
             Add Checkpost
-          </button>
+          </Button>
         </div>
       </div>
 
       {actionError && (
         <div
-          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800"
+          className="rounded-2xl bg-[#FCE6E6] px-4 py-3 text-xs font-medium text-[#A12323]"
           role="alert"
         >
           {actionError}
@@ -221,7 +216,7 @@ export function PostsPage() {
 
       {actionNotice && (
         <div
-          className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900"
+          className="rounded-2xl bg-[#E2F5EA] px-4 py-3 text-xs font-medium text-[#146C43]"
           role="status"
         >
           {actionNotice}
@@ -229,12 +224,12 @@ export function PostsPage() {
       )}
 
       {loading ? (
-        <div className="rounded-md border border-slate-200 bg-white p-8 text-center text-xs text-slate-600">
+        <div className="rounded-2xl bg-white p-10 text-center text-xs text-[#5B7080] shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
           Loading checkposts, officials, and shifts...
         </div>
       ) : error ? (
-        <div className="space-y-2 rounded-md border border-red-200 bg-red-50 p-5 text-center">
-          <p className="text-xs font-medium text-red-800">{error}</p>
+        <div className="space-y-2 rounded-2xl bg-[#FCE6E6] p-6 text-center">
+          <p className="text-xs font-medium text-[#A12323]">{error}</p>
           <Button variant="secondary" onClick={() => void loadAll()}>
             Retry
           </Button>
@@ -242,60 +237,63 @@ export function PostsPage() {
       ) : (
         <>
           {/* Checkposts Table */}
-          <section className="overflow-hidden rounded-md border border-slate-200 bg-white" aria-labelledby="posts-heading">
-            <div className="border-b border-slate-200 bg-slate-50 px-3 py-2">
-              <h2 id="posts-heading" className="text-xs font-bold uppercase tracking-wide text-slate-900">
+          <section
+            className="overflow-hidden rounded-2xl bg-white shadow-[0_4px_20px_rgba(15,35,50,0.05)]"
+            aria-labelledby="posts-heading"
+          >
+            <div className="bg-[#163244] px-5 py-3 text-white">
+              <h2 id="posts-heading" className="text-xs font-semibold uppercase tracking-wide">
                 Checkposts ({posts.length})
               </h2>
             </div>
             {posts.length === 0 ? (
-              <p className="p-6 text-center text-xs text-slate-600">No checkposts configured.</p>
+              <p className="p-8 text-center text-xs text-[#5B7080]">No checkposts configured.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[760px] divide-y divide-slate-200 text-left text-xs">
-                  <thead className="bg-white text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                <table className="w-full min-w-[760px] text-left text-xs">
+                  <thead className="bg-[#F4F8F9] text-[11px] font-semibold uppercase tracking-wide text-[#5B7080]">
                     <tr>
-                      <th className="px-3 py-2">Checkpost</th>
-                      <th className="px-3 py-2">Station / Taluk</th>
-                      <th className="px-3 py-2">Status</th>
-                      <th className="px-3 py-2 text-right">Assigned</th>
-                      <th className="px-3 py-2">Last Update (IST)</th>
-                      <th className="px-3 py-2 text-right">Actions</th>
+                      <th className="px-4 py-3">Checkpost</th>
+                      <th className="px-4 py-3">Station / Taluk</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3 text-right">Assigned</th>
+                      <th className="px-4 py-3">Last Update (IST)</th>
+                      <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 bg-white">
+                  <tbody className="divide-y divide-[#EEF3F5] bg-white">
                     {posts.map((post) => {
                       const badge = STATUS_BADGE[post.status];
                       const busy = busyPostId === post.checkpost_id;
                       return (
-                        <tr key={post.checkpost_id} className="hover:bg-slate-50">
-                          <td className="px-3 py-2">
-                            <p className="font-semibold text-slate-900">{post.checkpost_name}</p>
-                            <p className="text-[11px] text-slate-500">
+                        <tr key={post.checkpost_id} className="hover:bg-[#F4F8F9]/60">
+                          <td className="px-4 py-3.5">
+                            <p className="font-semibold text-[#162B3A]">{post.checkpost_name}</p>
+                            <p className="text-[11px] text-[#7C909E]">
                               {post.road_name ?? post.checkpost_type} |{' '}
                               <span className="capitalize">{post.priority}</span>
                             </p>
                           </td>
-                          <td className="px-3 py-2">
-                            <p className="text-slate-800">{post.station_name ?? '—'}</p>
-                            <p className="text-[11px] text-slate-500">
+                          <td className="px-4 py-3.5">
+                            <p className="text-[#162B3A]">{post.station_name ?? '—'}</p>
+                            <p className="text-[11px] text-[#7C909E]">
                               {getTaluk(post.station_name)}
                             </p>
                           </td>
-                          <td className="px-3 py-2">
+                          <td className="px-4 py-3.5">
                             <span
-                              className={`inline-block rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold uppercase ${badge.className}`}
+                              className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${badge.className}`}
                             >
                               {badge.label}
                             </span>
                           </td>
-                          <td className="px-3 py-2 text-right tabular-nums text-slate-700">
+                          <td className="px-4 py-3.5 text-right tabular-nums text-[#162B3A]">
                             {activeCountsByPost[post.checkpost_id] ?? 0}
                           </td>
-                          <td className="px-3 py-2 tabular-nums text-slate-600">
+                          <td className="px-4 py-3.5 tabular-nums text-[#5B7080]">
                             {formatIST(post.last_update_at)}
                           </td>
-                          <td className="px-3 py-2 text-right">
+                          <td className="px-4 py-3.5 text-right">
                             <div className="inline-flex gap-1.5">
                               <button
                                 type="button"
@@ -303,7 +301,7 @@ export function PostsPage() {
                                   setEditingPost(post);
                                   setShowPostForm(true);
                                 }}
-                                className="h-7 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 hover:bg-slate-50"
+                                className="h-7 rounded-full bg-[#EEF3F5] px-3 text-xs font-medium text-[#163244] hover:bg-[#DCE5E9]"
                               >
                                 Edit
                               </button>
@@ -311,7 +309,7 @@ export function PostsPage() {
                                 type="button"
                                 disabled={busy}
                                 onClick={() => void togglePostStatus(post)}
-                                className="h-7 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+                                className="h-7 rounded-full bg-[#EEF3F5] px-3 text-xs font-medium text-[#163244] hover:bg-[#DCE5E9] disabled:opacity-50"
                               >
                                 {post.status === 'closed' ? 'Reopen' : 'Close'}
                               </button>
@@ -327,8 +325,8 @@ export function PostsPage() {
           </section>
 
           {/* Shift Assignments & Auto-Scheduler */}
-          <section className="space-y-3" aria-labelledby="shifts-heading">
-            <h2 id="shifts-heading" className="text-xs font-bold uppercase tracking-wide text-slate-900">
+          <section className="space-y-4" aria-labelledby="shifts-heading">
+            <h2 id="shifts-heading" className="text-sm font-semibold text-[#162B3A]">
               Shift Assignments ({assignments.length})
             </h2>
             <AssignmentForm
@@ -343,68 +341,68 @@ export function PostsPage() {
               }}
             />
             {assignments.length === 0 ? (
-              <div className="rounded-md border border-slate-200 bg-white p-6 text-center text-xs text-slate-600">
+              <div className="rounded-2xl bg-white p-8 text-center text-xs text-[#5B7080] shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
                 No active shift assignments.
               </div>
             ) : (
-              <div className="overflow-hidden rounded-md border border-slate-200 bg-white">
+              <div className="overflow-hidden rounded-2xl bg-white shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[760px] divide-y divide-slate-200 text-left text-xs">
-                    <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  <table className="w-full min-w-[760px] text-left text-xs">
+                    <thead className="bg-[#F4F8F9] text-[11px] font-semibold uppercase tracking-wide text-[#5B7080]">
                       <tr>
-                        <th className="px-3 py-2">Officer</th>
-                        <th className="px-3 py-2">Checkpost</th>
-                        <th className="px-3 py-2">Shift Window (IST)</th>
-                        <th className="px-3 py-2">Type</th>
-                        <th className="px-3 py-2">Check-in</th>
-                        <th className="px-3 py-2 text-right">Action</th>
+                        <th className="px-4 py-3">Officer</th>
+                        <th className="px-4 py-3">Checkpost</th>
+                        <th className="px-4 py-3">Shift Window (IST)</th>
+                        <th className="px-4 py-3">Type</th>
+                        <th className="px-4 py-3">Check-in</th>
+                        <th className="px-4 py-3 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 bg-white">
+                    <tbody className="divide-y divide-[#EEF3F5] bg-white">
                       {assignments.map((a) => {
                         const officer = usersById[a.user_id];
                         const isManual = a.is_manual === true;
                         const isActiveShift = a.is_active !== false;
                         return (
-                          <tr key={a.assignment_id} className="hover:bg-slate-50">
-                            <td className="px-3 py-2">
-                              <p className="font-semibold text-slate-900">
+                          <tr key={a.assignment_id} className="hover:bg-[#F4F8F9]/60">
+                            <td className="px-4 py-3.5">
+                              <p className="font-semibold text-[#162B3A]">
                                 {officer?.full_name ?? 'Officer'}
                               </p>
-                              <p className="text-[11px] capitalize text-slate-500">
+                              <p className="text-[11px] capitalize text-[#7C909E]">
                                 {officer?.role ?? '—'}
                                 {a.is_incharge ? ' | In-charge' : ''}
                               </p>
                             </td>
-                            <td className="px-3 py-2 font-medium text-slate-800">
+                            <td className="px-4 py-3.5 font-medium text-[#162B3A]">
                               {a.checkpost_name}
                             </td>
-                            <td className="px-3 py-2 tabular-nums text-slate-600">
+                            <td className="px-4 py-3.5 tabular-nums text-[#5B7080]">
                               {formatIST(a.shift_start)} — {formatIST(a.shift_end)}
                             </td>
-                            <td className="px-3 py-2">
+                            <td className="px-4 py-3.5">
                               <span
-                                className={`inline-block rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                                className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
                                   isManual
-                                    ? 'border-slate-400 bg-slate-100 text-slate-900'
-                                    : 'border-slate-200 bg-white text-slate-600'
+                                    ? 'bg-[#E4EFF7] text-[#163244]'
+                                    : 'bg-[#EEF3F5] text-[#5B7080]'
                                 }`}
                               >
                                 {isManual ? 'Manual' : 'Auto'}
                               </span>
                             </td>
-                            <td className="px-3 py-2">
+                            <td className="px-4 py-3.5">
                               <span
-                                className={`inline-block rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                                className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
                                   a.checkin_at
-                                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                                    : 'border-slate-200 bg-slate-50 text-slate-600'
+                                    ? 'bg-[#E2F5EA] text-[#146C43]'
+                                    : 'bg-[#EEF3F5] text-[#5B7080]'
                                 }`}
                               >
                                 {a.checkin_at ? formatIST(a.checkin_at) : 'Pending'}
                               </span>
                             </td>
-                            <td className="px-3 py-2 text-right">
+                            <td className="px-4 py-3.5 text-right">
                               {isActiveShift && (
                                 <button
                                   type="button"
@@ -414,7 +412,7 @@ export function PostsPage() {
                                     setOverrideReason('');
                                     setOverrideError(null);
                                   }}
-                                  className="inline-flex h-7 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 text-xs font-medium text-slate-800 hover:bg-slate-50"
+                                  className="inline-flex h-7 items-center gap-1 rounded-full bg-[#EEF3F5] px-3 text-xs font-medium text-[#163244] hover:bg-[#DCE5E9]"
                                 >
                                   <ArrowLeftRight className="h-3 w-3" aria-hidden="true" />
                                   Swap / Leave
@@ -431,29 +429,32 @@ export function PostsPage() {
             )}
           </section>
 
-          {/* District Officials Directory (Replaces Create Officer & Credentials Receipt) */}
-          <section className="overflow-hidden rounded-md border border-slate-200 bg-white" aria-labelledby="officials-heading">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2">
+          {/* District Officials Directory */}
+          <section
+            className="overflow-hidden rounded-2xl bg-white shadow-[0_4px_20px_rgba(15,35,50,0.05)]"
+            aria-labelledby="officials-heading"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#163244] px-5 py-3 text-white">
               <div className="flex flex-wrap items-baseline gap-2">
-                <h2 id="officials-heading" className="text-xs font-bold uppercase tracking-wide text-slate-900">
+                <h2 id="officials-heading" className="text-xs font-semibold uppercase tracking-wide">
                   District Officials Directory
                 </h2>
-                <span className="text-[11px] tabular-nums text-slate-600">
+                <span className="text-[11px] tabular-nums text-white/70">
                   {activeOfficialsCount} Active / {inactiveOfficialsCount} Inactive
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
                   <Search
-                    className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5 text-slate-400"
+                    className="pointer-events-none absolute left-3 top-2 h-3.5 w-3.5 text-[#7C909E]"
                     aria-hidden="true"
                   />
                   <Input
                     value={officialSearch}
                     onChange={(e) => setOfficialSearch(e.target.value)}
                     placeholder="Name, email, or badge"
-                    className="h-7 w-48 pl-7 text-xs"
+                    className="h-8 w-48 bg-white pl-8 text-xs"
                   />
                 </div>
 
@@ -461,7 +462,7 @@ export function PostsPage() {
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value as 'all' | Role)}
                   aria-label="Filter officials by role"
-                  className="h-7 rounded-md border border-slate-300 bg-white px-2 text-xs text-slate-800"
+                  className="h-8 rounded-full border border-transparent bg-white px-3 text-xs text-[#162B3A]"
                 >
                   <option value="all">Role: All</option>
                   <option value="admin">Admin</option>
@@ -475,7 +476,7 @@ export function PostsPage() {
                     setStatusFilter(e.target.value as 'all' | 'active' | 'inactive')
                   }
                   aria-label="Filter officials by status"
-                  className="h-7 rounded-md border border-slate-300 bg-white px-2 text-xs text-slate-800"
+                  className="h-8 rounded-full border border-transparent bg-white px-3 text-xs text-[#162B3A]"
                 >
                   <option value="all">Status: All</option>
                   <option value="active">Active</option>
@@ -485,53 +486,53 @@ export function PostsPage() {
             </div>
 
             {filteredOfficials.length === 0 ? (
-              <p className="p-6 text-center text-xs text-slate-500">
+              <p className="p-8 text-center text-xs text-[#7C909E]">
                 No officials match the current filters.
               </p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[780px] divide-y divide-slate-200 text-left text-xs">
-                  <thead className="bg-white text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                <table className="w-full min-w-[780px] text-left text-xs">
+                  <thead className="bg-[#F4F8F9] text-[11px] font-semibold uppercase tracking-wide text-[#5B7080]">
                     <tr>
-                      <th className="px-3 py-2">Officer</th>
-                      <th className="px-3 py-2">Official Email</th>
-                      <th className="px-3 py-2">Rank</th>
-                      <th className="px-3 py-2">Role</th>
-                      <th className="px-3 py-2">Status</th>
-                      <th className="px-3 py-2 text-right">Action</th>
+                      <th className="px-4 py-3">Officer</th>
+                      <th className="px-4 py-3">Official Email</th>
+                      <th className="px-4 py-3">Rank</th>
+                      <th className="px-4 py-3">Role</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 bg-white">
+                  <tbody className="divide-y divide-[#EEF3F5] bg-white">
                     {filteredOfficials.map((u) => {
                       const isSelf = currentUser?.user_id === u.user_id;
                       const busy = busyUserId === u.user_id;
                       return (
-                        <tr key={u.user_id} className="hover:bg-slate-50">
-                          <td className="px-3 py-2">
-                            <p className="font-semibold text-slate-900">{u.full_name}</p>
-                            <p className="font-mono text-[11px] text-slate-500">
+                        <tr key={u.user_id} className="hover:bg-[#F4F8F9]/60">
+                          <td className="px-4 py-3.5">
+                            <p className="font-semibold text-[#162B3A]">{u.full_name}</p>
+                            <p className="font-mono text-[11px] text-[#7C909E]">
                               {u.badge_no ?? u.login_id}
                             </p>
                           </td>
-                          <td className="px-3 py-2 font-mono text-[11px] text-slate-700">
+                          <td className="px-4 py-3.5 font-mono text-[11px] text-[#5B7080]">
                             {u.email ?? '—'}
                           </td>
-                          <td className="px-3 py-2 text-slate-700">{u.rank ?? '—'}</td>
-                          <td className="px-3 py-2 capitalize text-slate-700">{u.role}</td>
-                          <td className="px-3 py-2">
+                          <td className="px-4 py-3.5 text-[#5B7080]">{u.rank ?? '—'}</td>
+                          <td className="px-4 py-3.5 capitalize text-[#5B7080]">{u.role}</td>
+                          <td className="px-4 py-3.5">
                             <span
-                              className={`inline-block rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                              className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
                                 u.is_active
-                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                                  : 'border-red-200 bg-red-50 text-red-800'
+                                  ? 'bg-[#E2F5EA] text-[#146C43]'
+                                  : 'bg-[#FCE6E6] text-[#A12323]'
                               }`}
                             >
                               {u.is_active ? 'Active' : 'Inactive'}
                             </span>
                           </td>
-                          <td className="px-3 py-2 text-right">
+                          <td className="px-4 py-3.5 text-right">
                             {isSelf ? (
-                              <span className="inline-block rounded-sm border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-500">
+                              <span className="inline-block rounded-full bg-[#EEF3F5] px-3 py-1 text-[11px] font-medium text-[#5B7080]">
                                 Current User
                               </span>
                             ) : (
@@ -539,10 +540,10 @@ export function PostsPage() {
                                 type="button"
                                 disabled={busy}
                                 onClick={() => void toggleUserActive(u)}
-                                className={`h-7 rounded-md border px-2.5 text-xs font-medium transition-colors disabled:opacity-50 ${
+                                className={`h-7 rounded-full px-3 text-xs font-medium transition-colors disabled:opacity-50 ${
                                   u.is_active
-                                    ? 'border-red-300 bg-white text-red-800 hover:bg-red-50'
-                                    : 'border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50'
+                                    ? 'bg-[#FCE6E6] text-[#A12323] hover:bg-[#F9D0D0]'
+                                    : 'bg-[#E2F5EA] text-[#146C43] hover:bg-[#CCEAD8]'
                                 }`}
                               >
                                 {busy
@@ -618,13 +619,13 @@ export function PostsPage() {
             if (e.target === e.currentTarget) setOverrideTarget(null);
           }}
         >
-          <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white">
-            <div className="flex items-start justify-between gap-2 border-b border-slate-200 px-4 py-3">
+          <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-[0_12px_40px_rgba(15,35,50,0.22)]">
+            <div className="flex items-start justify-between gap-2 bg-[#163244] px-5 py-4 text-white">
               <div>
-                <h2 id="override-modal-title" className="text-sm font-bold text-slate-900">
+                <h2 id="override-modal-title" className="text-sm font-semibold text-white">
                   Swap / Leave Override
                 </h2>
-                <p className="text-[11px] tabular-nums text-slate-600">
+                <p className="text-[11px] tabular-nums text-white/70">
                   {overrideTarget.checkpost_name} | {formatIST(overrideTarget.shift_start)} —{' '}
                   {formatIST(overrideTarget.shift_end)}
                 </p>
@@ -632,37 +633,39 @@ export function PostsPage() {
               <button
                 type="button"
                 onClick={() => setOverrideTarget(null)}
-                className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                className="rounded-full p-1 text-white/75 hover:bg-[#1F4258] hover:text-white"
                 aria-label="Close override dialog"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleOverrideSubmit} className="space-y-3 p-4">
+            <form onSubmit={handleOverrideSubmit} className="space-y-3 p-5">
               {overrideError && (
                 <div
-                  className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"
+                  className="rounded-xl bg-[#FCE6E6] px-3 py-2 text-xs text-[#A12323]"
                   role="alert"
                 >
                   {overrideError}
                 </div>
               )}
 
-              <p className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+              <p className="rounded-xl bg-[#EEF3F5] px-3.5 py-2.5 text-xs text-[#5B7080]">
                 Current officer:{' '}
-                <strong>{usersById[overrideTarget.user_id]?.full_name ?? 'Officer'}</strong>. Slot
-                will be locked as Manual. Conflicting non-manual shifts for the replacement officer
-                will be auto-repaired.
+                <strong className="text-[#162B3A]">
+                  {usersById[overrideTarget.user_id]?.full_name ?? 'Officer'}
+                </strong>
+                . Slot will be locked as Manual. Conflicting non-manual shifts for the replacement
+                officer will be auto-repaired.
               </p>
 
               <label className="block">
-                <span className="text-xs font-semibold text-slate-700">Replacement Officer</span>
+                <span className="text-xs font-semibold text-[#5B7080]">Replacement Officer</span>
                 <select
                   required
                   value={overrideNewUserId}
                   onChange={(e) => setOverrideNewUserId(e.target.value)}
-                  className="mt-1 h-8 w-full rounded-md border border-slate-300 bg-white px-2 text-xs text-slate-900"
+                  className="mt-1.5 h-9 w-full rounded-full border border-transparent bg-[#EEF3F5] px-4 text-xs text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
                 >
                   <option value="">Select replacement officer...</option>
                   {users
@@ -681,24 +684,20 @@ export function PostsPage() {
               </label>
 
               <label className="block">
-                <span className="text-xs font-semibold text-slate-700">Reason (optional)</span>
+                <span className="text-xs font-semibold text-[#5B7080]">Reason (optional)</span>
                 <Input
                   placeholder="e.g. Officer on leave"
                   value={overrideReason}
                   onChange={(e) => setOverrideReason(e.target.value)}
-                  className="mt-1 h-8 text-xs"
+                  className="mt-1.5 text-xs"
                 />
               </label>
 
-              <div className="flex justify-end gap-2 pt-1">
+              <div className="flex justify-end gap-2 pt-2">
                 <Button variant="secondary" onClick={() => setOverrideTarget(null)}>
                   Cancel
                 </Button>
-                <Button
-                  type="submit"
-                  disabled={overrideSubmitting || !overrideNewUserId}
-                  className="bg-slate-900 hover:bg-slate-800"
-                >
+                <Button type="submit" disabled={overrideSubmitting || !overrideNewUserId}>
                   {overrideSubmitting ? 'Updating...' : 'Apply Override'}
                 </Button>
               </div>

@@ -168,7 +168,7 @@ export function CameraModal({ open, title, subtitle, onCapture, onClose }: Camer
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3"
       role="dialog"
       aria-modal="true"
       aria-labelledby="camera-modal-title"
@@ -176,8 +176,8 @@ export function CameraModal({ open, title, subtitle, onCapture, onClose }: Camer
         if (e.target === e.currentTarget) handleClose();
       }}
     >
-      <div className="flex w-full max-w-lg flex-col overflow-hidden rounded-xl border border-slate-700 bg-slate-950 text-white shadow-2xl">
-        <div className="flex items-start justify-between gap-2 border-b border-slate-800 px-4 py-3">
+      <div className="flex w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-[#163244] text-white shadow-[0_12px_40px_rgba(15,35,50,0.3)]">
+        <div className="flex items-start justify-between gap-2 border-b border-white/10 px-5 py-3.5">
           <div>
             <h2 id="camera-modal-title" className="text-base font-bold text-white">
               {title}
@@ -218,21 +218,21 @@ export function CameraModal({ open, title, subtitle, onCapture, onClose }: Camer
           )}
         </div>
 
-        <div className="flex flex-col gap-2.5 border-t border-slate-800 bg-slate-900 p-4 sm:flex-row">
+        <div className="flex flex-col gap-2.5 border-t border-white/10 bg-[#163244] p-4 sm:flex-row">
           <Button
             onClick={handleCaptureClick}
             disabled={!ready || capturing || Boolean(cameraError)}
-            className="min-h-[46px] flex-1 bg-emerald-600 text-sm font-bold text-white hover:bg-emerald-500"
+            className="min-h-[46px] flex-1 bg-[#C99A2E] text-sm font-semibold text-white hover:bg-[#B38620]"
           >
             <Camera className="mr-2 h-4 w-4" aria-hidden="true" />
             {capturing ? 'Capturing...' : 'Capture'}
           </Button>
 
           <label
-            className={`inline-flex min-h-[46px] flex-1 cursor-pointer items-center justify-center rounded-md border px-3.5 py-2 text-sm font-semibold transition-colors ${
+            className={`inline-flex min-h-[46px] flex-1 cursor-pointer items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
               cameraError
-                ? 'border-amber-400 bg-amber-500 text-slate-950 hover:bg-amber-400'
-                : 'border-slate-600 bg-slate-800 text-white hover:bg-slate-700'
+                ? 'bg-[#C99A2E] text-white hover:bg-[#B38620]'
+                : 'bg-[#1F4258] text-white hover:bg-white/15'
             }`}
           >
             <Upload className="mr-2 h-4 w-4" aria-hidden="true" />

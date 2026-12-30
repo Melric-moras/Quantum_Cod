@@ -177,11 +177,13 @@ export function LookoutBroadcaster() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4">
+    <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Lookout Alerts &amp; Messages</h1>
-          <p className="mt-0.5 text-sm text-slate-600">
+          <h1 className="text-xl font-bold tracking-tight text-[#162B3A]">
+            Lookout Alerts &amp; Messages
+          </h1>
+          <p className="mt-0.5 text-sm text-[#5B7080]">
             Broadcast BOLO lookouts for emergency/seized vehicles, send operational advisories, and
             track per-post acknowledgement.
           </p>
@@ -206,12 +208,12 @@ export function LookoutBroadcaster() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Card className="p-4">
-              <div className="border-b border-slate-100 pb-3">
-                <h2 className="text-base font-bold text-slate-900">
+            <Card className="p-5">
+              <div className="border-b border-dashed border-[#DCE5E9] pb-3">
+                <h2 className="text-base font-semibold text-[#162B3A]">
                   Broadcast Lookout (BOLO) Alert
                 </h2>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-[#5B7080]">
                   Copies vehicle number and reason from the selected emergency/seized inspection.
                   Emits instantly over Socket.IO.
                 </p>
@@ -244,7 +246,7 @@ export function LookoutBroadcaster() {
                     required
                     value={inspectionId}
                     onChange={(e) => setInspectionId(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
+                    className="mt-1.5 w-full rounded-full border border-transparent bg-[#EEF3F5] px-4 py-2 text-xs text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
                   >
                     <option value="">Select inspection...</option>
                     {inspections.map((i) => (
@@ -301,11 +303,11 @@ export function LookoutBroadcaster() {
                       </button>
                     </div>
                   </div>
-                  <div className="mt-2 grid max-h-44 grid-cols-1 gap-1.5 overflow-y-auto rounded-md border border-slate-200 bg-slate-50 p-2 sm:grid-cols-2">
+                  <div className="mt-2 grid max-h-44 grid-cols-1 gap-1.5 overflow-y-auto rounded-2xl bg-[#F4F8F9] p-2.5 sm:grid-cols-2">
                     {posts.map((p) => (
                       <label
                         key={p.checkpost_id}
-                        className="flex cursor-pointer items-center gap-2 rounded bg-white px-2.5 py-1.5 text-xs text-slate-800 shadow-sm"
+                        className="flex cursor-pointer items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs text-[#162B3A] shadow-xs"
                       >
                         <input
                           type="checkbox"
@@ -380,7 +382,7 @@ export function LookoutBroadcaster() {
                               <span className="text-xs text-slate-600">From: {originName}</span>
                             )}
                             {expired && (
-                              <span className="rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                              <span className="rounded-full bg-[#EEF3F5] px-2.5 py-0.5 text-[11px] font-semibold text-[#5B7080]">
                                 Expired
                               </span>
                             )}

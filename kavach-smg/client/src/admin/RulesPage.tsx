@@ -192,11 +192,13 @@ export function RulesPage() {
   const activeCustomCount = customRules.filter((r) => r.active).length;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 p-4">
+    <div className="mx-auto max-w-4xl space-y-5 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Dynamic Monitoring Rules</h1>
-          <p className="mt-0.5 text-sm text-slate-600">
+          <h1 className="text-xl font-bold tracking-tight text-[#162B3A]">
+            Dynamic Monitoring Rules
+          </h1>
+          <p className="mt-0.5 text-sm text-[#5B7080]">
             Adjust alert thresholds, mandatory clear-check photos, heartbeat timers, and custom
             enforcement rules reflected on all checkpost officers&apos; screens.
           </p>
@@ -207,8 +209,8 @@ export function RulesPage() {
         </Button>
       </div>
 
-      <div className="flex items-start gap-2.5 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-relaxed text-sky-950">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
+      <div className="flex items-start gap-2.5 rounded-2xl bg-[#E4EFF7] px-4 py-3 text-xs leading-relaxed text-[#163244]">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#163244]" aria-hidden="true" />
         <p>
           <strong>Advisory thresholds only:</strong> Cash, goods, and custom item rules raise
           guidance flags for review. An authorised officer confirms every hold, seizure, or
@@ -277,13 +279,13 @@ export function RulesPage() {
               </label>
             </div>
 
-            <div className="rounded-lg border border-amber-300 bg-amber-50/70 p-4">
+            <div className="rounded-2xl bg-[#FDF1D6]/75 p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <label htmlFor="inactive-minutes-input" className="text-sm font-semibold text-slate-900">
+                  <label htmlFor="inactive-minutes-input" className="text-sm font-semibold text-[#162B3A]">
                     Inactive alert timeout (minutes)
                   </label>
-                  <p className="mt-0.5 text-xs text-slate-700">
+                  <p className="mt-0.5 text-xs text-[#5B7080]">
                     Range 1–240 min (default 30). Active posts silent past this threshold turn amber
                     and alert assigned checking officers.
                   </p>
@@ -299,7 +301,7 @@ export function RulesPage() {
                         true
                       )
                     }
-                    className="inline-flex items-center gap-1 rounded-md border border-amber-600 bg-amber-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-amber-700 disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-full bg-[#C99A2E] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-[#B38620] disabled:opacity-50"
                   >
                     <Zap className="h-3.5 w-3.5" aria-hidden="true" />
                     1 (demo)
@@ -314,7 +316,7 @@ export function RulesPage() {
                         true
                       )
                     }
-                    className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                    className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#163244] shadow-xs hover:bg-[#F4F8F9] disabled:opacity-50"
                   >
                     30 (default)
                   </button>
@@ -333,7 +335,7 @@ export function RulesPage() {
               />
             </div>
 
-            <div className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <div className="flex items-center justify-between gap-4 rounded-2xl bg-[#F4F8F9] p-4">
               <div>
                 <p className="text-sm font-semibold text-slate-900">
                   Require photo for &ldquo;clear&rdquo; checks
@@ -348,10 +350,10 @@ export function RulesPage() {
                 role="switch"
                 aria-checked={photoRequired}
                 onClick={() => setPhotoRequired((prev) => !prev)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                   photoRequired
-                    ? 'border-emerald-700 bg-emerald-700 text-white'
-                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                    ? 'bg-[#146C43] text-white'
+                    : 'bg-white text-[#5B7080] shadow-xs hover:bg-[#EEF3F5]'
                 }`}
               >
                 {photoRequired ? 'ON' : 'OFF'}
@@ -381,14 +383,14 @@ export function RulesPage() {
             </div>
 
             {showAddRule && (
-              <div className="space-y-3 rounded-lg border border-slate-300 bg-slate-50 p-4">
+              <div className="space-y-3 rounded-2xl bg-[#F4F8F9] p-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="block">
-                    <span className="text-xs font-semibold text-slate-700">Rule category *</span>
+                    <span className="text-xs font-semibold text-[#5B7080]">Rule category *</span>
                     <select
                       value={draftCategory}
                       onChange={(e) => setDraftCategory(e.target.value as CustomRuleCategory)}
-                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
+                      className="mt-1.5 w-full rounded-full border border-transparent bg-white px-4 py-2 text-xs text-[#162B3A] focus:border-[#C99A2E] focus:outline-none"
                     >
                       <option value="prohibited_goods">Prohibited Goods</option>
                       <option value="item_limit">Item Max Limit</option>
@@ -436,7 +438,7 @@ export function RulesPage() {
                       placeholder="Details officers should check before deciding to hold or seize..."
                       value={draftDescription}
                       onChange={(e) => setDraftDescription(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                      className="mt-1.5 w-full rounded-2xl border border-transparent bg-white px-4 py-2.5 text-xs text-[#162B3A] placeholder:text-[#7C909E] focus:border-[#C99A2E] focus:outline-none focus:ring-2 focus:ring-[#C99A2E]/30"
                     />
                   </label>
                 </div>
@@ -453,7 +455,7 @@ export function RulesPage() {
             )}
 
             {customRules.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-600">
+              <p className="rounded-2xl bg-[#F4F8F9] p-6 text-center text-xs text-[#5B7080]">
                 No custom enforcement rules configured yet. Click &ldquo;+ Add Rule&rdquo; to add
                 prohibited goods, item limits, or checkpost guidelines.
               </p>
@@ -464,8 +466,8 @@ export function RulesPage() {
                   return (
                     <li
                       key={rule.id}
-                      className={`rounded-lg border p-3.5 transition-colors ${
-                        rule.active ? 'border-slate-200 bg-white' : 'border-slate-200 bg-slate-50 opacity-70'
+                      className={`rounded-2xl bg-[#F4F8F9] p-4 transition-opacity ${
+                        rule.active ? '' : 'opacity-60'
                       }`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -503,7 +505,7 @@ export function RulesPage() {
                           <button
                             type="button"
                             onClick={() => toggleCustomRule(rule.id)}
-                            className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                            className="rounded-full bg-white px-3 py-1 text-xs font-medium text-[#163244] shadow-xs hover:bg-[#EEF3F5]"
                           >
                             {rule.active ? 'Pause' : 'Activate'}
                           </button>
@@ -524,10 +526,10 @@ export function RulesPage() {
             )}
           </Card>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-5 py-3.5 shadow-sm">
-            <p className="text-xs text-slate-500">
-              Last changed: <strong className="text-slate-700">{formatIST(rules?.changed_at)}</strong>{' '}
-              by <strong className="text-slate-700">{changedByLabel}</strong>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-5 py-4 shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
+            <p className="text-xs text-[#7C909E]">
+              Last changed: <strong className="tabular-nums text-[#162B3A]">{formatIST(rules?.changed_at)}</strong>{' '}
+              by <strong className="text-[#162B3A]">{changedByLabel}</strong>
             </p>
             <Button type="submit" disabled={saving}>
               {saving ? 'Saving...' : 'Save Rules'}

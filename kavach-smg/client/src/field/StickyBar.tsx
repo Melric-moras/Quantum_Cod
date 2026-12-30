@@ -302,14 +302,14 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
 
   return (
     <>
-      <header className="no-print sticky top-0 z-30 border-b border-slate-800 bg-slate-950 text-white shadow-md">
-        <div className="mx-auto max-w-lg space-y-2 px-3 py-2.5">
+      <header className="no-print mx-auto max-w-2xl px-3 pt-3 sm:px-4">
+        <div className="space-y-2.5 rounded-2xl bg-[#163244] px-4 py-3 text-white shadow-[0_4px_20px_rgba(15,35,50,0.08)]">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                    online ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/25 text-amber-300'
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                    online ? 'bg-emerald-500/20 text-emerald-300' : 'bg-[#C99A2E]/30 text-[#F3D587]'
                   }`}
                 >
                   {online ? (
@@ -319,16 +319,16 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
                   )}
                   {online ? 'Online' : 'Offline'}
                 </span>
-                <span className="truncate text-[11px] text-slate-400">
+                <span className="truncate text-[11px] text-white/70">
                   {user?.full_name ?? 'Field Officer'}
                 </span>
               </div>
-              <p className="truncate text-sm font-bold text-white">
+              <p className="mt-0.5 truncate text-sm font-semibold text-white">
                 {assignment?.checkpost_name ?? 'No shift checked in'}
               </p>
               {countdown && (
                 <span
-                  className={`mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold tabular-nums ${countdown.badgeClass}`}
+                  className={`mt-1 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tabular-nums ${countdown.badgeClass}`}
                 >
                   <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
                   {countdown.label}
@@ -338,15 +338,15 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
 
             <div className="flex shrink-0 items-center gap-1.5">
               <span
-                className={`rounded-md border px-2 py-1 text-[11px] font-bold tabular-nums ${
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums ${
                   queueFailed > 0
-                    ? 'border-red-400 bg-red-600/30 text-red-100'
+                    ? 'bg-[#B42318]/40 text-red-100'
                     : queueCount > 0
-                      ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                      : 'border-slate-700 bg-slate-900 text-slate-300'
+                      ? 'bg-[#C99A2E]/35 text-[#F3D587]'
+                      : 'bg-[#1F4258] text-white/80'
                 }`}
               >
-                Offline queue: {queueCount}
+                Queue: {queueCount}
                 {queueFailed > 0 ? ` (${queueFailed} failed)` : ''}
               </span>
               {onOpenTip && (
@@ -356,7 +356,7 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
                   onClick={onOpenTip}
                   title="Report privately"
                   aria-label="Report privately"
-                  className="rounded-md border border-slate-700 bg-slate-900 p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-full bg-[#1F4258] p-2 text-white/85 hover:bg-white/15 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -364,7 +364,7 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
               <button
                 type="button"
                 onClick={logout}
-                className="rounded-md border border-slate-700 bg-slate-900 p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white"
+                className="rounded-full bg-[#1F4258] p-2 text-white/85 hover:bg-white/15 hover:text-white"
                 aria-label="Logout"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
@@ -377,7 +377,7 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
               type="button"
               disabled={!canAct || beating || !online}
               onClick={() => void sendHeartbeat()}
-              className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-md bg-emerald-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#146C43] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#198754] disabled:cursor-not-allowed disabled:opacity-45"
             >
               <HeartPulse className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">{beating ? 'Sending...' : 'No vehicles, post active'}</span>
@@ -387,7 +387,7 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
               type="button"
               disabled={!canAct}
               onClick={() => setQrOpen(true)}
-              className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-md border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full bg-[#1F4258] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-45"
             >
               <QrCode className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               Show QR
@@ -399,11 +399,11 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
                 setRulesOpen(true);
                 if (online) void loadRules();
               }}
-              className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-md border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
+              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full bg-[#1F4258] px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/15"
             >
               <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Rules</span>
-              <span className="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-slate-950 tabular-nums">
+              <span className="rounded-full bg-[#C99A2E] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white tabular-nums">
                 {activeCustomRules.length}
               </span>
             </button>
@@ -415,7 +415,7 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
                 setNowMs(Date.now());
                 if (online) void loadSchedule();
               }}
-              className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-md border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
+              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full bg-[#1F4258] px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/15"
             >
               <CalendarClock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>My Schedule</span>
@@ -425,7 +425,7 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
           {beatStatus && (
             <p
               role="status"
-              className={`rounded px-2 py-1 text-[11px] font-medium ${
+              className={`rounded-full px-3 py-1 text-[11px] font-medium ${
                 beatStatus.ok
                   ? 'bg-emerald-900/70 text-emerald-200'
                   : 'bg-red-900/70 text-red-200'
@@ -438,10 +438,10 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
           {(syncStatus.syncing || syncStatus.message) && (
             <p
               role="status"
-              className={`rounded px-2 py-1 text-[11px] font-medium ${
+              className={`rounded-full px-3 py-1 text-[11px] font-medium ${
                 syncStatus.authRequired
                   ? 'bg-red-900/80 text-red-100'
-                  : 'bg-sky-900/70 text-sky-100'
+                  : 'bg-[#1F4258] text-white/90'
               }`}
             >
               {syncStatus.syncing ? 'Syncing offline queue...' : syncStatus.message}
@@ -460,7 +460,7 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
 
       {rulesOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="active-rules-title"
@@ -468,20 +468,20 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
             if (e.target === e.currentTarget) setRulesOpen(false);
           }}
         >
-          <div className="flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-2xl">
-            <div className="flex items-start justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
+          <div className="flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white text-[#162B3A] shadow-[0_12px_40px_rgba(15,35,50,0.22)]">
+            <div className="flex items-start justify-between gap-2 bg-[#163244] px-5 py-4 text-white">
               <div>
-                <h2 id="active-rules-title" className="text-base font-bold text-slate-900">
+                <h2 id="active-rules-title" className="text-base font-semibold text-white">
                   Active Checkpost Rules
                 </h2>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-white/70">
                   Advisory thresholds &amp; enforcement guidelines from Admin
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setRulesOpen(false)}
-                className="rounded-md p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-900"
+                className="rounded-full p-1.5 text-white/75 hover:bg-[#1F4258] hover:text-white"
                 aria-label="Close rules drawer"
               >
                 <X className="h-4 w-4" />
@@ -525,7 +525,7 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
                   </div>
 
                   {activeCustomRules.length === 0 ? (
-                    <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-slate-600">
+                    <p className="rounded-2xl bg-[#F4F8F9] p-4 text-center text-[#5B7080]">
                       No custom prohibited goods, item limits, or general rules are active right
                       now.
                     </p>
@@ -586,7 +586,7 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
               <button
                 type="button"
                 onClick={() => setRulesOpen(false)}
-                className="w-full rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                className="w-full rounded-full bg-[#163244] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1F4258]"
               >
                 Close Rules
               </button>
@@ -597,7 +597,7 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
 
       {scheduleOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="my-schedule-title"
@@ -605,13 +605,13 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
             if (e.target === e.currentTarget) setScheduleOpen(false);
           }}
         >
-          <div className="flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-2xl">
-            <div className="flex items-start justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
+          <div className="flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white text-[#162B3A] shadow-[0_12px_40px_rgba(15,35,50,0.22)]">
+            <div className="flex items-start justify-between gap-2 bg-[#163244] px-5 py-4 text-white">
               <div>
-                <h2 id="my-schedule-title" className="text-base font-bold text-slate-900">
+                <h2 id="my-schedule-title" className="text-base font-semibold text-white">
                   My Schedule &amp; Advance Notice
                 </h2>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-white/70">
                   All times shown in IST (Asia/Kolkata)
                 </p>
               </div>
@@ -621,7 +621,7 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
                     type="button"
                     disabled={scheduleLoading}
                     onClick={() => void loadSchedule()}
-                    className="rounded-md p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-900 disabled:opacity-50"
+                    className="rounded-full p-1.5 text-white/75 hover:bg-[#1F4258] hover:text-white disabled:opacity-50"
                     aria-label="Refresh schedule"
                   >
                     <RefreshCw
@@ -633,7 +633,7 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
                 <button
                   type="button"
                   onClick={() => setScheduleOpen(false)}
-                  className="rounded-md p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-900"
+                  className="rounded-full p-1.5 text-white/75 hover:bg-[#1F4258] hover:text-white"
                   aria-label="Close schedule modal"
                 >
                   <X className="h-4 w-4" />
@@ -695,7 +695,7 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
                       All Upcoming Shifts ({upcomingShifts.length})
                     </p>
                     {upcomingShifts.length === 0 ? (
-                      <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-slate-600">
+                      <p className="rounded-2xl bg-[#F4F8F9] p-4 text-center text-[#5B7080]">
                         No upcoming active shifts assigned.
                       </p>
                     ) : (
@@ -708,10 +708,10 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-bold text-slate-900">{s.checkpost_name}</span>
                               <span
-                                className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
                                   s.is_manual
-                                    ? 'border-indigo-300 bg-indigo-50 text-indigo-900'
-                                    : 'border-slate-300 bg-slate-100 text-slate-700'
+                                    ? 'border-[#BFDBFE] bg-[#DBEAFE] text-[#1E40AF]'
+                                    : 'border-[#E2E8F0] bg-[#F1F5F9] text-[#334155]'
                                 }`}
                               >
                                 {s.is_manual ? 'Manual' : 'Auto'}
@@ -733,7 +733,7 @@ export function StickyBar({ queueCount: queueCountProp, onOpenTip }: StickyBarPr
               <button
                 type="button"
                 onClick={() => setScheduleOpen(false)}
-                className="w-full rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                className="w-full rounded-full bg-[#163244] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1F4258]"
               >
                 Close Schedule
               </button>

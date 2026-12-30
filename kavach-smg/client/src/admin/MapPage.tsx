@@ -289,7 +289,7 @@ export function MapPage() {
   );
 
   return (
-    <div className="flex h-[calc(100vh-100px)] min-h-[540px] flex-col">
+    <div className="flex h-[calc(100vh-64px)] min-h-[560px] flex-col gap-3 pb-4">
       <style>{PIN_STYLE_CSS}</style>
 
       <StatsBar
@@ -299,13 +299,13 @@ export function MapPage() {
         onRefresh={() => void loadDashboard()}
       />
 
-      <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs">
-        <label className="flex items-center gap-1.5 font-medium text-slate-700">
+      <div className="mx-4 flex flex-wrap items-center gap-3 rounded-2xl bg-white px-4 py-2.5 text-xs shadow-[0_4px_20px_rgba(15,35,50,0.05)] sm:mx-6">
+        <label className="flex items-center gap-1.5 font-medium text-[#5B7080]">
           Taluk:
           <select
             value={talukFilter}
             onChange={(e) => setTalukFilter(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-900"
+            className="rounded-full border border-transparent bg-[#EEF3F5] px-3 py-1.5 text-xs font-medium text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
           >
             <option value="all">All taluks</option>
             {taluks.map((t) => (
@@ -316,12 +316,12 @@ export function MapPage() {
           </select>
         </label>
 
-        <label className="flex items-center gap-1.5 font-medium text-slate-700">
+        <label className="flex items-center gap-1.5 font-medium text-[#5B7080]">
           Station:
           <select
             value={stationFilter}
             onChange={(e) => setStationFilter(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-900"
+            className="rounded-full border border-transparent bg-[#EEF3F5] px-3 py-1.5 text-xs font-medium text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
           >
             <option value="all">All stations</option>
             {stations.map((s) => (
@@ -332,12 +332,12 @@ export function MapPage() {
           </select>
         </label>
 
-        <label className="flex items-center gap-1.5 font-medium text-slate-700">
+        <label className="flex items-center gap-1.5 font-medium text-[#5B7080]">
           Status:
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | PinState)}
-            className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-900"
+            className="rounded-full border border-transparent bg-[#EEF3F5] px-3 py-1.5 text-xs font-medium text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
           >
             <option value="all">All statuses</option>
             <option value="active">Active</option>
@@ -346,30 +346,30 @@ export function MapPage() {
           </select>
         </label>
 
-        <label className="flex cursor-pointer items-center gap-1.5 font-medium text-slate-700">
+        <label className="flex cursor-pointer items-center gap-1.5 rounded-full bg-[#EEF3F5] px-3 py-1.5 font-medium text-[#163244]">
           <input
             type="checkbox"
             checked={showBypass}
             onChange={(e) => setShowBypass(e.target.checked)}
-            className="rounded border-slate-300"
+            className="rounded accent-[#C99A2E]"
           />
           Show illustrative bypass routes
         </label>
 
-        <span className="ml-auto text-slate-500">
-          Showing <strong className="text-slate-900">{filteredPosts.length}</strong> of{' '}
-          {posts.length} checkposts
+        <span className="ml-auto text-[#7C909E]">
+          Showing <strong className="tabular-nums text-[#162B3A]">{filteredPosts.length}</strong> of{' '}
+          <span className="tabular-nums">{posts.length}</span> checkposts
         </span>
       </div>
 
-      <div className="relative flex-1">
+      <div className="relative mx-4 flex-1 overflow-hidden rounded-2xl bg-white shadow-[0_4px_20px_rgba(15,35,50,0.05)] sm:mx-6">
         {postsError && (
-          <div className="absolute left-1/2 top-4 z-[900] flex -translate-x-1/2 items-center gap-3 rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-xs text-red-900 shadow-lg">
+          <div className="absolute left-1/2 top-4 z-[900] flex -translate-x-1/2 items-center gap-3 rounded-full bg-[#FCE6E6] px-4 py-2 text-xs text-[#A12323] shadow-pill">
             <span>{postsError}</span>
             <button
               type="button"
               onClick={() => void loadPosts()}
-              className="rounded border border-red-300 bg-white px-2 py-0.5 font-semibold hover:bg-red-100"
+              className="rounded-full bg-white px-2.5 py-0.5 font-semibold hover:bg-[#FCE6E6]"
             >
               Retry
             </button>
@@ -377,7 +377,7 @@ export function MapPage() {
         )}
 
         {!postsLoading && !postsError && filteredPosts.length === 0 && (
-          <div className="absolute left-1/2 top-4 z-[900] -translate-x-1/2 rounded-lg border border-slate-300 bg-white/95 px-4 py-2 text-xs font-medium text-slate-700 shadow-md">
+          <div className="absolute left-1/2 top-4 z-[900] -translate-x-1/2 rounded-full bg-white px-4 py-2 text-xs font-medium text-[#5B7080] shadow-pill">
             {posts.length === 0
               ? 'No checkposts configured yet.'
               : 'No checkposts match the selected filters.'}
@@ -385,12 +385,12 @@ export function MapPage() {
         )}
 
         {toasts.length > 0 && (
-          <div className="fixed right-4 top-28 z-[1100] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2">
+          <div className="fixed right-6 top-28 z-[1100] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2">
             {toasts.map((t) => (
               <div
                 key={t.id}
                 role="alert"
-                className="flex items-start justify-between gap-2 rounded-lg border border-red-400 bg-red-700 p-3 text-white shadow-xl"
+                className="flex items-start justify-between gap-2 rounded-2xl bg-[#B42318] p-3.5 text-white shadow-[0_8px_24px_rgba(15,35,50,0.2)]"
               >
                 <div className="flex items-start gap-2">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -470,32 +470,32 @@ export function MapPage() {
           })}
         </MapContainer>
 
-        <div className="pointer-events-auto absolute bottom-4 left-4 z-[800] rounded-lg border border-slate-200 bg-white/95 p-3 text-[11px] text-slate-700 shadow-lg backdrop-blur-sm">
-          <p className="font-bold uppercase tracking-wider text-slate-500">Map Legend</p>
-          <ul className="mt-1.5 space-y-1">
+        <div className="pointer-events-auto absolute bottom-4 left-4 z-[800] rounded-2xl bg-[#163244] p-4 text-[11px] text-white/90 shadow-[0_8px_24px_rgba(15,35,50,0.22)]">
+          <p className="font-semibold uppercase tracking-wider text-[#E8C56E]">Map Legend</p>
+          <ul className="mt-2 space-y-1.5">
             <li className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full bg-emerald-600" aria-hidden="true" />
+              <span className="h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white/25" aria-hidden="true" />
               Active checkpost
             </li>
             <li className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full bg-amber-500" aria-hidden="true" />
+              <span className="h-3 w-3 rounded-full bg-[#C99A2E] ring-2 ring-white/25" aria-hidden="true" />
               No signal / Inactive
             </li>
             <li className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full bg-slate-500" aria-hidden="true" />
+              <span className="h-3 w-3 rounded-full bg-slate-400 ring-2 ring-white/25" aria-hidden="true" />
               Closed
             </li>
             <li className="flex items-center gap-2">
-              <span className="h-3.5 w-3.5 rounded-full border-2 border-red-600" aria-hidden="true" />
+              <span className="h-3.5 w-3.5 rounded-full border-2 border-red-400" aria-hidden="true" />
               Open case (pulsing ring)
             </li>
-            <li className="flex items-center gap-2 border-t border-slate-200 pt-1">
+            <li className="flex items-center gap-2 border-t border-dashed border-white/20 pt-2">
               <span
-                className="inline-block w-4 border-t-2 border-dashed border-amber-700"
+                className="inline-block w-4 border-t-2 border-dashed border-[#E8C56E]"
                 aria-hidden="true"
               />
               <span>
-                Bypass routes — <strong>Illustrative, not surveyed</strong>
+                Bypass routes — <strong className="text-white">Illustrative, not surveyed</strong>
               </span>
             </li>
           </ul>

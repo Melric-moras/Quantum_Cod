@@ -108,7 +108,7 @@ export function QrModal({ checkpost_id, checkpost_name, onClose }: QrModalProps)
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="qr-modal-title"
@@ -116,7 +116,7 @@ export function QrModal({ checkpost_id, checkpost_name, onClose }: QrModalProps)
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5 shadow-2xl">
+      <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-[0_12px_40px_rgba(15,35,50,0.22)]">
         <div className="flex items-start justify-between gap-2">
           <div>
             <h2 id="qr-modal-title" className="text-base font-bold text-slate-900">
@@ -158,7 +158,7 @@ export function QrModal({ checkpost_id, checkpost_name, onClose }: QrModalProps)
             </div>
           ) : (
             <>
-              <div className="rounded-xl border-2 border-slate-900 bg-white p-4 shadow-sm">
+              <div className="rounded-2xl bg-[#F4F8F9] p-5">
                 <QRCodeSVG value={data.qr_token} size={216} level="M" />
               </div>
 

@@ -5,13 +5,13 @@ import type { CountItem, TimeBucket } from './reportUtils';
 export function ResultBadge({ result }: { result: Result }) {
   const style =
     result === 'seized'
-      ? 'border-rose-300 bg-rose-50 text-rose-800'
+      ? 'bg-[#FCE6E6] text-[#A12323]'
       : result === 'emergency' || result === 'hold'
-        ? 'border-amber-300 bg-amber-50 text-amber-900'
-        : 'border-emerald-300 bg-emerald-50 text-emerald-800';
+        ? 'bg-[#FDF1D6] text-[#9A6300]'
+        : 'bg-[#E2F5EA] text-[#146C43]';
   return (
     <span
-      className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${style}`}
+      className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${style}`}
     >
       {result}
     </span>
@@ -37,9 +37,8 @@ export function StackedTrafficChart({
   if (buckets.length === 0 || totalInChart === 0) {
     return (
       <div
-        className={`flex items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-500 ${
-          compact ? 'h-36' : 'h-48'
-        }`}
+        className={`flex items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-500 ${compact ? 'h-36' : 'h-48'
+          }`}
       >
         No traffic recorded in this time window.
       </div>
@@ -54,22 +53,22 @@ export function StackedTrafficChart({
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <div className="flex flex-wrap items-center gap-3 text-slate-600">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" aria-hidden="true" />
             Clear
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-amber-500" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#C99A2E]" aria-hidden="true" />
             Emergency
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-rose-600" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#B42318]" aria-hidden="true" />
             Seized
           </span>
         </div>
 
-        <div className="min-h-[18px] text-[11px] font-medium text-slate-700">
+        <div className="min-h-[18px] text-[11px] font-medium text-[#5B7080]">
           {hovered ? (
-            <span className="inline-flex flex-wrap items-center gap-1.5 rounded bg-slate-900 px-2 py-0.5 text-white">
+            <span className="inline-flex flex-wrap items-center gap-1.5 rounded-full bg-[#163244] px-3 py-0.5 text-white">
               <strong>{hovered.tooltip_title}:</strong>
               <span>{hovered.total} total</span>
               <span className="text-emerald-300">{hovered.clear} clear</span>
@@ -87,9 +86,8 @@ export function StackedTrafficChart({
       {/* Stacked vertical bars */}
       <div className="overflow-x-auto pb-1">
         <div
-          className={`flex items-end gap-1 border-b border-slate-200 px-1 pt-2 ${
-            useHourly ? 'min-w-[460px]' : buckets.length > 10 ? 'min-w-[520px]' : 'w-full'
-          }`}
+          className={`flex items-end gap-1 border-b border-slate-200 px-1 pt-2 ${useHourly ? 'min-w-[460px]' : buckets.length > 10 ? 'min-w-[520px]' : 'w-full'
+            }`}
           style={{ height: `${barAreaHeight + 28}px` }}
         >
           {buckets.map((b) => {
@@ -109,9 +107,8 @@ export function StackedTrafficChart({
                 onFocus={() => setHoveredKey(b.key)}
                 onBlur={() => setHoveredKey(null)}
                 aria-label={`${b.tooltip_title}: ${b.total} vehicles (${b.clear} clear, ${emergencyCombined} emergency, ${b.seized} seized)`}
-                className={`group flex flex-1 flex-col items-center justify-end rounded-t px-0.5 focus:outline-none ${
-                  isHovered ? 'bg-slate-100' : ''
-                }`}
+                className={`group flex flex-1 flex-col items-center justify-end rounded-t px-0.5 focus:outline-none ${isHovered ? 'bg-slate-100' : ''
+                  }`}
                 style={{ height: `${barAreaHeight + 20}px` }}
               >
                 <div
@@ -126,18 +123,17 @@ export function StackedTrafficChart({
                         <div className="w-full bg-emerald-500" style={{ height: `${clearH}px` }} />
                       )}
                       {emergH > 0 && (
-                        <div className="w-full bg-amber-500" style={{ height: `${emergH}px` }} />
+                        <div className="w-full bg-[#C99A2E]" style={{ height: `${emergH}px` }} />
                       )}
                       {seizedH > 0 && (
-                        <div className="w-full bg-rose-600" style={{ height: `${seizedH}px` }} />
+                        <div className="w-full bg-[#B42318]" style={{ height: `${seizedH}px` }} />
                       )}
                     </>
                   )}
                 </div>
                 <span
-                  className={`mt-1 truncate text-[10px] tabular-nums ${
-                    isHovered ? 'font-bold text-slate-900' : 'text-slate-500'
-                  }`}
+                  className={`mt-1 truncate text-[10px] tabular-nums ${isHovered ? 'font-bold text-slate-900' : 'text-slate-500'
+                    }`}
                 >
                   {b.label}
                 </span>
@@ -175,7 +171,7 @@ export function HorizontalMixBars({
               <span className="text-[11px] text-slate-500">({item.pct}%)</span>
             </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EEF3F5]">
             <div
               className={`h-full rounded-full transition-[width] duration-300 ${item.bar_class}`}
               style={{ width: `${item.count > 0 ? Math.max(3, item.pct) : 0}%` }}

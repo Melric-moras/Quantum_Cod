@@ -75,7 +75,7 @@ export function GpsCheck({
   const withinFence = distance !== null && distance <= maxDistanceMeters;
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-3.5 shadow-sm">
+    <div className="rounded-2xl bg-white p-4 shadow-[0_4px_20px_rgba(15,35,50,0.05)]">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-2.5">
           <span

@@ -135,24 +135,24 @@ export function AssignmentForm({
 
   return (
     <div className="space-y-4">
-      <Card className="border-emerald-300 bg-emerald-50/40 p-4">
-        <div className="flex items-start gap-2.5">
-          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-700 text-white">
-            <CalendarClock className="h-4 w-4" aria-hidden="true" />
+      <Card className="p-5">
+        <div className="flex items-start gap-3">
+          <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#163244] text-[#E8C56E]">
+            <CalendarClock className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Auto-Generate Weekly Roster</h3>
-            <p className="mt-0.5 text-xs text-slate-600">
+            <h3 className="text-sm font-semibold text-[#162B3A]">Auto-Generate Weekly Roster</h3>
+            <p className="mt-0.5 text-xs text-[#5B7080]">
               Deterministic weekly post rotation with greedy equal workload and strict no
               back-to-back shifts. Locked manual shifts are preserved and never overwritten.
             </p>
           </div>
         </div>
 
-        <form onSubmit={handleGenerateRoster} className="mt-3 space-y-3">
+        <form onSubmit={handleGenerateRoster} className="mt-4 space-y-3 border-t border-dashed border-[#DCE5E9] pt-4">
           {rosterError && (
             <div
-              className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+              className="rounded-xl bg-[#FCE6E6] px-3.5 py-2.5 text-xs text-[#A12323]"
               role="alert"
             >
               {rosterError}
@@ -161,21 +161,21 @@ export function AssignmentForm({
 
           {rosterBanner && (
             <div
-              className="flex items-start gap-2 rounded-md border border-emerald-400 bg-white px-3 py-2.5 text-xs font-semibold text-emerald-950 shadow-sm"
+              className="flex items-start gap-2 rounded-xl bg-[#E2F5EA] px-3.5 py-2.5 text-xs font-semibold text-[#146C43]"
               role="status"
             >
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#146C43]" aria-hidden="true" />
               <span>{rosterBanner}</span>
             </div>
           )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
             <label className="block">
-              <span className="text-xs font-semibold text-slate-700">Shift Duration</span>
+              <span className="text-xs font-semibold text-[#5B7080]">Shift Duration</span>
               <select
                 value={shiftHours}
                 onChange={(e) => setShiftHours(Number(e.target.value) as 4 | 6 | 8 | 12)}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
+                className="mt-1.5 w-full rounded-full border border-transparent bg-[#EEF3F5] px-4 py-2 text-xs text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
               >
                 <option value={4}>4 hrs</option>
                 <option value={6}>6 hrs</option>
@@ -185,22 +185,22 @@ export function AssignmentForm({
             </label>
 
             <label className="block">
-              <span className="text-xs font-semibold text-slate-700">Start Date (IST)</span>
+              <span className="text-xs font-semibold text-[#5B7080]">Start Date (IST)</span>
               <Input
                 required
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="mt-1 bg-white text-xs"
+                className="mt-1.5 text-xs"
               />
             </label>
 
             <label className="block">
-              <span className="text-xs font-semibold text-slate-700">Week Cycle #</span>
+              <span className="text-xs font-semibold text-[#5B7080]">Week Cycle #</span>
               <select
                 value={weekNumber}
                 onChange={(e) => setWeekNumber(Number(e.target.value))}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
+                className="mt-1.5 w-full rounded-full border border-transparent bg-[#EEF3F5] px-4 py-2 text-xs text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
               >
                 <option value={1}>Week 1</option>
                 <option value={2}>Week 2</option>
@@ -213,7 +213,8 @@ export function AssignmentForm({
               <Button
                 type="submit"
                 disabled={generating}
-                className="w-full bg-emerald-700 text-xs hover:bg-emerald-800"
+                variant="navy"
+                className="w-full text-xs"
               >
                 {generating ? 'Generating...' : 'Generate Weekly Roster'}
               </Button>
@@ -222,16 +223,16 @@ export function AssignmentForm({
         </form>
       </Card>
 
-      <Card className="p-4">
-        <h3 className="text-sm font-bold text-slate-900">Assign Single Shift (Manual)</h3>
-        <p className="mt-0.5 text-xs text-slate-500">
+      <Card className="p-5">
+        <h3 className="text-sm font-semibold text-[#162B3A]">Assign Single Shift (Manual)</h3>
+        <p className="mt-0.5 text-xs text-[#5B7080]">
           Manually assigned shifts are locked (Manual) so auto-repair never overwrites them.
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-3 space-y-3">
+        <form onSubmit={handleSubmit} className="mt-4 space-y-3 border-t border-dashed border-[#DCE5E9] pt-4">
           {error && (
             <div
-              className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+              className="rounded-xl bg-[#FCE6E6] px-3.5 py-2.5 text-xs text-[#A12323]"
               role="alert"
             >
               {error}
@@ -239,7 +240,7 @@ export function AssignmentForm({
           )}
           {success && (
             <div
-              className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800"
+              className="rounded-xl bg-[#E2F5EA] px-3.5 py-2.5 text-xs text-[#146C43]"
               role="status"
             >
               {success}
@@ -248,12 +249,12 @@ export function AssignmentForm({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <label className="block">
-              <span className="text-xs font-semibold text-slate-700">Officer</span>
+              <span className="text-xs font-semibold text-[#5B7080]">Officer</span>
               <select
                 required
                 value={userId}
                 onChange={(e) => setUserId(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
+                className="mt-1.5 w-full rounded-full border border-transparent bg-[#EEF3F5] px-4 py-2 text-xs text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
               >
                 <option value="">Select officer...</option>
                 {assignableUsers.map((u) => (
@@ -265,12 +266,12 @@ export function AssignmentForm({
             </label>
 
             <label className="block">
-              <span className="text-xs font-semibold text-slate-700">Checkpost</span>
+              <span className="text-xs font-semibold text-[#5B7080]">Checkpost</span>
               <select
                 required
                 value={checkpostId}
                 onChange={(e) => setCheckpostId(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
+                className="mt-1.5 w-full rounded-full border border-transparent bg-[#EEF3F5] px-4 py-2 text-xs text-[#162B3A] focus:border-[#C99A2E] focus:bg-white focus:outline-none"
               >
                 <option value="">Select checkpost...</option>
                 {posts.map((p) => (
@@ -282,35 +283,35 @@ export function AssignmentForm({
             </label>
 
             <label className="block">
-              <span className="text-xs font-semibold text-slate-700">Shift start</span>
+              <span className="text-xs font-semibold text-[#5B7080]">Shift start</span>
               <Input
                 required
                 type="datetime-local"
                 value={shiftStart}
                 onChange={(e) => setShiftStart(e.target.value)}
-                className="mt-1 text-xs"
+                className="mt-1.5 text-xs"
               />
             </label>
 
             <label className="block">
-              <span className="text-xs font-semibold text-slate-700">Shift end</span>
+              <span className="text-xs font-semibold text-[#5B7080]">Shift end</span>
               <Input
                 required
                 type="datetime-local"
                 value={shiftEnd}
                 onChange={(e) => setShiftEnd(e.target.value)}
-                className="mt-1 text-xs"
+                className="mt-1.5 text-xs"
               />
             </label>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[#5B7080]">
               <input
                 type="checkbox"
                 checked={isIncharge}
                 onChange={(e) => setIsIncharge(e.target.checked)}
-                className="rounded border-slate-300"
+                className="rounded accent-[#C99A2E]"
               />
               Post in-charge
             </label>

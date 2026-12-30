@@ -111,7 +111,7 @@ export function TipModal({ checkpost_id, onClose }: TipModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="tip-modal-title"
@@ -119,23 +119,23 @@ export function TipModal({ checkpost_id, onClose }: TipModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white shadow-xl">
-        <div className="flex items-start justify-between border-b border-slate-100 px-5 py-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-[0_12px_40px_rgba(15,35,50,0.22)]">
+        <div className="flex items-start justify-between bg-[#163244] px-5 py-4 text-white">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1F4258] text-[#E8C56E]">
               <Lock className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <h2 id="tip-modal-title" className="text-base font-semibold text-slate-900">
+              <h2 id="tip-modal-title" className="text-base font-semibold text-white">
                 Report Privately
               </h2>
-              <p className="text-xs text-slate-500">Anonymous tip to District Control</p>
+              <p className="text-xs text-white/70">Anonymous tip to District Control</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            className="rounded-full p-1.5 text-white/75 hover:bg-[#1F4258] hover:text-white"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
@@ -169,7 +169,7 @@ export function TipModal({ checkpost_id, onClose }: TipModalProps) {
               </div>
             )}
 
-            <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-slate-600">
+            <div className="rounded-2xl bg-[#F4F8F9] px-3.5 py-2.5 text-xs leading-relaxed text-[#5B7080]">
               <strong className="font-semibold text-slate-800">Privacy notice:</strong> This app
               drops your user ID, authorization, and proxy IP headers before saving, rounds the
               date to UTC midnight (no exact timestamp), strips photo EXIF metadata, and writes no
@@ -210,7 +210,7 @@ export function TipModal({ checkpost_id, onClose }: TipModalProps) {
                 placeholder="Describe what you observed (minimum 10 characters)..."
                 value={tipText}
                 onChange={(e) => setTipText(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="mt-1.5 w-full rounded-2xl border border-transparent bg-[#EEF3F5] px-4 py-2.5 text-sm text-[#162B3A] placeholder:text-[#7C909E] focus:border-[#C99A2E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C99A2E]/30"
               />
             </label>
 
@@ -221,13 +221,13 @@ export function TipModal({ checkpost_id, onClose }: TipModalProps) {
                 placeholder="e.g. KA14MA4821"
                 value={vehicleNo}
                 onChange={(e) => setVehicleNo(e.target.value.toUpperCase().replace(/[\s-]+/g, ''))}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-sm uppercase text-slate-900 placeholder:font-sans placeholder:normal-case placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="mt-1.5 w-full rounded-full border border-transparent bg-[#EEF3F5] px-4 py-2 text-sm font-mono uppercase text-[#162B3A] placeholder:font-sans placeholder:normal-case placeholder:text-[#7C909E] focus:border-[#C99A2E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C99A2E]/30"
               />
             </label>
 
             <div>
               <span className="block text-sm font-medium text-slate-800">Photo (optional)</span>
-              <label className="mt-1 flex cursor-pointer items-center justify-between gap-2 rounded-md border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-100">
+              <label className="mt-1.5 flex cursor-pointer items-center justify-between gap-2 rounded-2xl border border-dashed border-[#DCE5E9] bg-[#F4F8F9] px-4 py-3 text-sm text-[#5B7080] hover:bg-[#EEF3F5]">
                 <span className="flex items-center gap-2 truncate">
                   <Upload className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
                   <span className="truncate">

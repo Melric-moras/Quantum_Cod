@@ -169,10 +169,10 @@ export function InactiveReason() {
                       key={cat}
                       type="button"
                       onClick={() => setCategory(cat)}
-                      className={`flex min-h-[44px] items-center justify-between rounded-lg border px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
+                      className={`flex min-h-[44px] items-center justify-between rounded-full px-4 py-2.5 text-left text-sm font-medium transition-colors ${
                         active
-                          ? 'border-slate-900 bg-slate-900 text-white'
-                          : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
+                          ? 'bg-[#163244] text-white'
+                          : 'bg-[#EEF3F5] text-[#162B3A] hover:bg-[#DCE5E9]'
                       }`}
                     >
                       <span>{cat}</span>
@@ -195,7 +195,7 @@ export function InactiveReason() {
                 placeholder="Briefly describe observations or action taken..."
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="mt-1.5 w-full rounded-2xl border border-transparent bg-[#EEF3F5] px-4 py-2.5 text-sm text-[#162B3A] placeholder:text-[#7C909E] focus:border-[#C99A2E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C99A2E]/30"
               />
             </label>
 

@@ -49,7 +49,7 @@ export function Receipt({ receipt, onNewCheck }: ReceiptProps) {
 
   return (
     <Card className="p-5">
-      <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+      <div className="flex items-start justify-between gap-3 border-b border-dashed border-[#DCE5E9] pb-3.5">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             CheckMitra · Inspection Receipt
@@ -117,7 +117,7 @@ export function Receipt({ receipt, onNewCheck }: ReceiptProps) {
       </dl>
 
       {items.length > 0 && (
-        <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
+        <div className="mt-4 rounded-2xl bg-[#F4F8F9] p-3.5 text-xs">
           <p className="font-semibold text-slate-800">Recorded Items</p>
           <ul className="mt-1.5 space-y-1">
             {items.map((item, idx) => (
@@ -172,7 +172,7 @@ export function Receipt({ receipt, onNewCheck }: ReceiptProps) {
         </div>
       )}
 
-      <div className="mt-5 flex flex-col items-center rounded-lg border border-slate-200 bg-white p-4">
+      <div className="mt-5 flex flex-col items-center rounded-2xl bg-[#F4F8F9] p-4">
         <QRCodeSVG value={receipt.inspection_id} size={136} level="M" />
         <p className="mt-2 text-[11px] text-slate-500">
           Reference QR (no personal ID numbers printed)

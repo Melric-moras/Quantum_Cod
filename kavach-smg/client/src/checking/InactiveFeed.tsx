@@ -158,24 +158,24 @@ export function InactiveFeed({ posts }: InactiveFeedProps) {
               ? (postNames[alert.checkpost_id] ?? 'Checkpost')
               : 'Checkpost';
             return (
-              <Card key={alert.alert_id} className="border-amber-400 bg-amber-50/70 p-4">
+              <Card key={alert.alert_id} className="bg-[#FDF1D6] p-4 shadow-xs">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-start gap-2">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                  <div className="flex items-start gap-2.5">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6300]" aria-hidden="true" />
                     <div>
-                      <p className="text-sm font-bold text-slate-900">{name}</p>
-                      <p className="mt-0.5 text-xs text-slate-700">
+                      <p className="text-sm font-semibold text-[#162B3A]">{name}</p>
+                      <p className="mt-0.5 text-xs tabular-nums text-[#734A00]">
                         Alert raised: {formatIST(alert.created_at)}
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full border border-amber-400 bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-950">
+                  <span className="shrink-0 rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-semibold text-[#9A6300]">
                     Unresolved
                   </span>
                 </div>
                 <Link
                   to={`/checking/alerts/${alert.alert_id}`}
-                  className="mt-3 inline-flex min-h-[42px] w-full items-center justify-center rounded-md bg-amber-700 px-3 py-2 text-sm font-semibold text-white hover:bg-amber-800"
+                  className="mt-3 inline-flex min-h-[42px] w-full items-center justify-center rounded-full bg-[#C99A2E] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#B38620]"
                 >
                   Log Reason &amp; Resolve
                 </Link>
@@ -196,13 +196,13 @@ export function InactiveFeed({ posts }: InactiveFeedProps) {
                       Auto-resolved: {formatIST(alert.resolved_at)}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full border border-sky-300 bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-900">
+                  <span className="shrink-0 rounded border border-[#BFDBFE] bg-[#DBEAFE] px-2 py-0.5 text-[11px] font-semibold text-[#1E40AF]">
                     Reason pending
                   </span>
                 </div>
                 <Link
                   to={`/checking/alerts/${alert.alert_id}`}
-                  className="mt-3 inline-flex min-h-[40px] w-full items-center justify-center rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 hover:bg-slate-50"
+                  className="mt-3 inline-flex min-h-[40px] w-full items-center justify-center rounded-full bg-[#EEF3F5] px-4 py-2 text-xs font-semibold text-[#163244] hover:bg-[#DCE5E9]"
                 >
                   Add Resolution Note
                 </Link>
@@ -227,7 +227,7 @@ export function InactiveFeed({ posts }: InactiveFeedProps) {
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                  <span className="shrink-0 rounded border border-[#BBF7D0] bg-[#DCFCE7] px-2 py-0.5 text-[11px] font-semibold text-[#166534]">
                     Resolved
                   </span>
                 </div>
