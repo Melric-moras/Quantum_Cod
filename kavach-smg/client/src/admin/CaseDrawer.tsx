@@ -9,7 +9,7 @@ import type {
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '../components/ui/button';
-import { ApiError, api } from '../shared/api';
+import { ApiError, api, resolveAssetUrl } from '../shared/api';
 import { formatIST } from '../shared/formatIST';
 import type { StaffUser } from './PostDrawer';
 import { formatINR } from './StatsBar';
@@ -158,12 +158,16 @@ export function CaseDrawer({ caseRow, officers, onUpdated, onClose }: CaseDrawer
   if (!caseRow) return null;
 
   const insp = caseRow.inspection;
+  const primaryPhotoUrl = resolveAssetUrl(insp.photo_url);
   const evidencePhotos: Array<{ label: string; url: string }> = [
-    ...(insp.photo_url ? [{ label: 'Primary Photo', url: insp.photo_url }] : []),
-    ...(insp.extra_photo_urls ?? []).map((url, idx) => ({
-      label: `Additional Photo ${idx + 1}`,
-      url,
-    })),
+    ...(primaryPhotoUrl ? [{ label: 'Primary Photo', url: primaryPhotoUrl }] : []),
+    ...(insp.extra_photo_urls ?? [])
+      .map((url) => resolveAssetUrl(url))
+      .filter((url): url is string => Boolean(url))
+      .map((url, idx) => ({
+        label: `Additional Photo ${idx + 1}`,
+        url,
+      })),
   ];
   const approvalMeta = APPROVAL_BADGE[caseRow.approval_status];
   const noteEntries = parseNoteEntries(caseRow.action_note);

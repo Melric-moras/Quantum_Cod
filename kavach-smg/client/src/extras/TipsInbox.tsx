@@ -3,7 +3,7 @@ import { AlertTriangle, RefreshCw, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
-import { ApiError, api } from '../shared/api';
+import { ApiError, api, resolveAssetUrl } from '../shared/api';
 
 interface TipRow {
   tip_id: string;
@@ -232,12 +232,12 @@ export function TipsInbox() {
                   {tip.photo_url && (
                     <button
                       type="button"
-                      onClick={() => setPreviewUrl(tip.photo_url)}
+                      onClick={() => setPreviewUrl(resolveAssetUrl(tip.photo_url))}
                       className="group relative h-28 w-full shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100 sm:h-24 sm:w-28"
                       aria-label="Open tip photo preview"
                     >
                       <img
-                        src={tip.photo_url}
+                        src={resolveAssetUrl(tip.photo_url) ?? undefined}
                         alt="Submitted tip attachment (EXIF stripped)"
                         className="h-full w-full object-cover transition-transform group-hover:scale-105"
                       />

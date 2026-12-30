@@ -1,3 +1,16 @@
+export const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+
+export function resolveAssetUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  if (/^https?:\/\//i.test(url) || url.startsWith('blob:') || url.startsWith('data:')) {
+    return url;
+  }
+  if (url.startsWith('/') && API_BASE) {
+    return `${API_BASE}${url}`;
+  }
+  return url;
+}
+
 const TOKEN_KEY = 'checkmitra_token';
 
 export class ApiError extends Error {
@@ -45,7 +58,8 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
     body = typeof options.body === 'string' ? options.body : JSON.stringify(options.body);
   }
 
-  const response = await fetch(path, {
+  const url = path.startsWith('/') && API_BASE ? `${API_BASE}${path}` : path;
+  const response = await fetch(url, {
     ...options,
     headers,
     body,

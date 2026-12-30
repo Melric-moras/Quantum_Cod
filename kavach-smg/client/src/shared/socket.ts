@@ -1,13 +1,15 @@
 import { io, type Socket } from 'socket.io-client';
+import { API_BASE } from './api';
 
 const reconnectListeners = new Set<() => void>();
 let hasConnectedOnce = false;
 
 function createSocketInstance(token = ''): Socket {
-  const s = io({
+  const options = {
     auth: { token },
     autoConnect: false,
-  });
+  };
+  const s = API_BASE ? io(API_BASE, options) : io(options);
 
   s.on('connect', () => {
     if (hasConnectedOnce) {

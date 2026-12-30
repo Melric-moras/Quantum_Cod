@@ -1,5 +1,6 @@
 import type { Result, VehiclePrefill } from '@shared/types';
 import { AlertTriangle, CheckCircle2, WifiOff } from 'lucide-react';
+import { resolveAssetUrl } from '../shared/api';
 import { formatIST } from '../shared/formatIST';
 
 export interface VehicleHistoryRecord {
@@ -150,7 +151,7 @@ export function MatchBanner({ loading, unavailable, history }: MatchBannerProps)
                       </span>
                       {rec.photo_url && (
                         <img
-                          src={rec.photo_url}
+                          src={resolveAssetUrl(rec.photo_url) ?? undefined}
                           alt="Prior inspection photo"
                           className="h-8 w-8 rounded border border-slate-200 object-cover"
                         />
