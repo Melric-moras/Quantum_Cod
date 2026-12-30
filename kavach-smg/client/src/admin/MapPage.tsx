@@ -29,26 +29,26 @@ export function getTaluk(stationName: string | null | undefined): string {
 }
 
 const PIN_STYLE_CSS = `
-@keyframes kavach-pulse-ring {
+@keyframes checkmitra-pulse-ring {
   0% { transform: translate(-50%, -50%) scale(0.85); opacity: 0.9; }
   70% { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
   100% { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
 }
-.kavach-pin-wrap { position: relative; width: 28px; height: 28px; }
-.kavach-pin-ring {
+.checkmitra-pin-wrap { position: relative; width: 28px; height: 28px; }
+.checkmitra-pin-ring {
   position: absolute; top: 50%; left: 50%; width: 28px; height: 28px;
   border-radius: 9999px; border: 3px solid #dc2626;
   transform: translate(-50%, -50%);
-  animation: kavach-pulse-ring 1.6s ease-out infinite;
+  animation: checkmitra-pulse-ring 1.6s ease-out infinite;
   pointer-events: none;
 }
-.kavach-pin-dot {
+.checkmitra-pin-dot {
   position: absolute; top: 50%; left: 50%; width: 18px; height: 18px;
   border-radius: 9999px; border: 2.5px solid #ffffff;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.45);
   transform: translate(-50%, -50%);
 }
-.kavach-pin-badge {
+.checkmitra-pin-badge {
   position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
   white-space: nowrap; border-radius: 9999px;
   border: 1px solid #d97706; background: #fef3c7; color: #78350f;
@@ -57,7 +57,7 @@ const PIN_STYLE_CSS = `
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .kavach-pin-ring { animation: none; opacity: 0.85; transform: translate(-50%, -50%) scale(1.18); }
+  .checkmitra-pin-ring { animation: none; opacity: 0.85; transform: translate(-50%, -50%) scale(1.18); }
 }
 `;
 
@@ -69,14 +69,14 @@ const PIN_COLOR: Record<PinState, string> = {
 
 function makeCheckpostIcon(status: PinState, hasOpenCase: boolean): L.DivIcon {
   const color = PIN_COLOR[status];
-  const ring = hasOpenCase ? '<span class="kavach-pin-ring"></span>' : '';
+  const ring = hasOpenCase ? '<span class="checkmitra-pin-ring"></span>' : '';
   const badge =
-    status === 'inactive' ? '<span class="kavach-pin-badge">No signal / Inactive</span>' : '';
+    status === 'inactive' ? '<span class="checkmitra-pin-badge">No signal / Inactive</span>' : '';
   return L.divIcon({
     className: '',
     iconSize: [28, 28],
     iconAnchor: [14, 14],
-    html: `<div class="kavach-pin-wrap">${ring}<span class="kavach-pin-dot" style="background:${color};"></span>${badge}</div>`,
+    html: `<div class="checkmitra-pin-wrap">${ring}<span class="checkmitra-pin-dot" style="background:${color};"></span>${badge}</div>`,
   });
 }
 

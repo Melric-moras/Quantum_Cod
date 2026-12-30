@@ -52,7 +52,7 @@ export function Receipt({ receipt, onNewCheck }: ReceiptProps) {
       <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            KAVACH-SMG · Inspection Receipt
+            CheckMitra · Inspection Receipt
           </p>
           <h2 className="mt-0.5 text-lg font-bold text-slate-900">
             {receipt.case_no !== null ? `Case #${receipt.case_no}` : 'Check Recorded'}

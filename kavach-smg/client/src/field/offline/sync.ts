@@ -150,7 +150,7 @@ export async function syncOfflineQueue(
         };
         await api.post('/api/inspections', payload);
 
-        // On 200/201, remove from 'kavach' queue
+        // On 200/201, remove from 'checkmitra' queue
         await removeQueuedInspection(item.client_ref);
         syncedCount += 1;
       } catch (err) {

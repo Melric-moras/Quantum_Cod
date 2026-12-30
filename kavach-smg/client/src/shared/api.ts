@@ -1,4 +1,4 @@
-const TOKEN_KEY = 'kavach_token';
+const TOKEN_KEY = 'checkmitra_token';
 
 export class ApiError extends Error {
   status: number;
@@ -13,7 +13,7 @@ export class ApiError extends Error {
   }
 }
 
-type UnauthorizedHandler = () => void;
+type UnauthorizedHandler = (notice?: string) => void;
 let unauthorizedHandler: UnauthorizedHandler | null = null;
 
 export function setUnauthorizedHandler(handler: UnauthorizedHandler | null) {
@@ -51,7 +51,8 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
     body,
   });
 
-  if (response.status === 401 && path !== '/api/login') {
+  const isLoginPath = path === '/api/login' || path === '/api/auth/login';
+  if (response.status === 401 && !isLoginPath) {
     unauthorizedHandler?.();
   }
 
@@ -70,6 +71,11 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
       parsed && typeof parsed === 'object' && 'error' in parsed
         ? (parsed as { error?: { code?: string; message?: string; fields?: string[] } }).error
         : undefined;
+    if (response.status === 403 && !isLoginPath && errObj?.code === 'ACCOUNT_DEACTIVATED') {
+      unauthorizedHandler?.(
+        errObj.message ?? 'Account is deactivated. Contact District Command Admin.'
+      );
+    }
     throw new ApiError(
       response.status,
       errObj?.code ?? `HTTP_${response.status}`,

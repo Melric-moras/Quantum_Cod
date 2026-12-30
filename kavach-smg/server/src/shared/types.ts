@@ -11,7 +11,10 @@ export type ApprovalStatus = 'pending' | 'approved' | 'rejected';
 export type TipStatus = 'new' | 'reviewed' | 'actioned';
 
 export interface LoginBody {
-  full_name: string; badge_no?: string; login_id?: string; password: string;
+  email: string; password: string;
+}
+export interface UserStatusBody {
+  is_active: boolean;
 }
 export interface UserCreateBody {
   full_name: string; role: Role; badge_no: string; rank: string;

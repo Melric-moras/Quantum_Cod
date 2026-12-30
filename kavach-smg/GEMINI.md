@@ -1,4 +1,4 @@
-# KAVACH-SMG: Shivamogga District Election Check Post GIS Monitoring System
+# CheckMitra: Shivamogga District Election Check Post GIS Monitoring System
 
 ## Read order
 

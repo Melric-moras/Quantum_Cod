@@ -58,7 +58,7 @@ Build a high-contrast, mobile-first highway inspection interface inside client/s
  • MyRecords.tsx: Current post's recent inspections (GET /api/inspections).
  • Inbox.tsx: Polls GET /api/alerts?kind=message every 30s + listens to Socket.IO alert:lookout, allowing 1-tap "Mark seen" (PATCH /api/alerts/:id sending checkpost_id and seen: true).
 
-STAGE 3: Offline Queue (idb database kavach) & Auto-Sync Engine
+STAGE 3: Offline Queue (idb database checkmitra) & Auto-Sync Engine
 
 Paste this exact prompt into Google Antigravity:
 Read GEMINI.md, docs/3_API_CONTRACTS.md, and docs/5_UI_PANELS_AND_GIS.md Section B (Offline queue).
@@ -66,11 +66,11 @@ Execute Member 3 - Stage 3 (IndexedDB Offline Queue & Idempotent Sync).
 STRICT FILE BOUNDARY: ONLY edit files inside client/src/field/** (offline/queue.ts, offline/sync.ts, VehicleForm.tsx, StickyBar.tsx, MyRecords.tsx).
 Implement the exact offline specification from docs/5_UI_PANELS_AND_GIS.md:
 
-1. offline/queue.ts: Open idb database named 'kavach', object store 'queue', keyPath 'client_ref'. Store exact record shape: { client_ref, user_id, body: InspectionBody, photo?: Blob, photo_fields?: EvidenceFields, photo_id?: string, status: 'pending' | 'failed', error?: string }.
-2. When saving in VehicleForm.tsx while offline (or on network fetch error): generate client_ref = crypto.randomUUID(), set device_time = new Date().toISOString(), is_offline = true, enqueue in 'kavach', update queue count in StickyBar.tsx, and open Receipt.tsx showing "Pending sync".
+1. offline/queue.ts: Open idb database named 'checkmitra', object store 'queue', keyPath 'client_ref'. Store exact record shape: { client_ref, user_id, body: InspectionBody, photo?: Blob, photo_fields?: EvidenceFields, photo_id?: string, status: 'pending' | 'failed', error?: string }.
+2. When saving in VehicleForm.tsx while offline (or on network fetch error): generate client_ref = crypto.randomUUID(), set device_time = new Date().toISOString(), is_offline = true, enqueue in 'checkmitra', update queue count in StickyBar.tsx, and open Receipt.tsx showing "Pending sync".
 3. offline/sync.ts: Trigger sync on window 'online' event, on app start, and every 30s (plus manual retry button for failed items):
  • Sync ONLY items matching the currently logged-in user_id.
  • If photo exists and photo_id is not yet stored, upload POST /api/evidence first and persist photo_id on the queued item before POST /api/inspections (so retries never re-upload the photo).
- • On 200/201, remove item from 'kavach' queue.
+ • On 200/201, remove item from 'checkmitra' queue.
  • On 400 or 403, mark status = 'failed' with server error.message and display in UI — NEVER drop failed records silently!
  • On network error or 5xx, keep 'pending' to retry. On 401, prompt officer to log in again while keeping the queue intact.

@@ -21,6 +21,7 @@ export interface StaffAssignment {
 export interface StaffUser {
   user_id: string;
   full_name: string;
+  email?: string | null;
   badge_no: string | null;
   rank: string | null;
   role: Role;

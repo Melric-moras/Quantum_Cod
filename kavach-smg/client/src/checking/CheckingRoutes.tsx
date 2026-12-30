@@ -48,7 +48,7 @@ export function CheckingRoutes() {
         <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-2.5">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              KAVACH-SMG · Checking Officer
+              CheckMitra · Checking Officer
             </p>
             <p className="truncate text-sm font-bold text-slate-900">
               {user?.full_name ?? 'Supervisory Officer'}

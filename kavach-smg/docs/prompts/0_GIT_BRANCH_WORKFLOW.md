@@ -1,4 +1,4 @@
-KAVACH-SMG: Zero-Conflict Parallel Git & Antigravity Workflow
+CheckMitra: Zero-Conflict Parallel Git & Antigravity Workflow
 
 1. Branch Names (Exact Match to docs/7_PARALLEL_BUILD_AND_DEMO.md)
 

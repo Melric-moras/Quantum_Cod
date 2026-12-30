@@ -35,6 +35,7 @@ function normaliseBadge(raw: string): string {
 const userSelect = {
   user_id: true,
   full_name: true,
+  email: true,
   badge_no: true,
   rank: true,
   role: true,
@@ -47,6 +48,7 @@ const userSelect = {
 const createUserSchema = z
   .object({
     full_name: z.string().trim().min(1, 'full_name is required'),
+    email: z.string().trim().toLowerCase().email('valid email is required').optional(),
     badge_no: z.string().trim().min(1, 'badge_no is required'),
     role: z.enum(['admin', 'field', 'checking']),
     rank: z.string().trim().min(1, 'rank is required'),
@@ -58,6 +60,7 @@ const createUserSchema = z
 const patchUserSchema = z
   .object({
     full_name: z.string().trim().min(1, 'full_name cannot be empty').optional(),
+    email: z.string().trim().toLowerCase().email('valid email is required').optional(),
     badge_no: z.string().trim().min(1, 'badge_no cannot be empty').optional(),
     rank: z.string().trim().optional(),
     phone: z.string().trim().optional(),
@@ -68,11 +71,17 @@ const patchUserSchema = z
   })
   .strict();
 
+const patchStatusSchema = z
+  .object({
+    is_active: z.boolean(),
+  })
+  .strict();
+
 router.get('/', allow('admin'), async (_req, res, next) => {
   try {
     const users = await db.users.findMany({
       select: userSelect,
-      orderBy: [{ is_active: 'desc' }, { full_name: 'asc' }],
+      orderBy: [{ is_active: 'desc' }, { role: 'asc' }, { full_name: 'asc' }],
     });
     res.json(users);
   } catch (err) {
@@ -93,6 +102,7 @@ router.post('/', allow('admin'), async (req, res, next) => {
         OR: [
           { login_id: { equals: normalisedBadge, mode: 'insensitive' } },
           { badge_no: { equals: normalisedBadge, mode: 'insensitive' } },
+          ...(body.email ? [{ email: { equals: body.email, mode: 'insensitive' as const } }] : []),
         ],
       },
       select: { user_id: true },
@@ -101,7 +111,7 @@ router.post('/', allow('admin'), async (req, res, next) => {
       throw new HttpError(
         409,
         'CONFLICT',
-        'An officer with this badge number / login ID already exists',
+        'An official with this badge number or email already exists',
         ['badge_no']
       );
     }
@@ -112,6 +122,7 @@ router.post('/', allow('admin'), async (req, res, next) => {
     const user = await db.users.create({
       data: {
         full_name: body.full_name,
+        email: body.email ?? null,
         role: body.role,
         login_id: normalisedBadge,
         badge_no: normalisedBadge,
@@ -124,17 +135,62 @@ router.post('/', allow('admin'), async (req, res, next) => {
     });
 
     await audit(req.user!.user_id, req.user!.role, 'user_created', 'users', user.user_id, {
-      login_id: user.login_id,
+      email: user.email,
       badge_no: user.badge_no,
       rank: user.rank,
       role: user.role,
     });
 
-    // Return generated_password ONCE on creation; never stored in plaintext
     res.status(201).json({
       ...user,
       generated_password,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Dedicated Admin Activate / Deactivate endpoint
+router.patch('/:user_id/status', allow('admin'), async (req, res, next) => {
+  try {
+    const user_id = z.string().uuid('Invalid user_id').parse(req.params.user_id);
+    const body = patchStatusSchema.parse(req.body);
+
+    if (user_id === req.user!.user_id && body.is_active === false) {
+      throw new HttpError(
+        400,
+        'SELF_DEACTIVATION',
+        'You cannot deactivate your own currently logged-in admin account.'
+      );
+    }
+
+    const existing = await db.users.findUnique({ where: { user_id } });
+    if (!existing) {
+      throw new HttpError(404, 'NOT_FOUND', 'Official not found');
+    }
+
+    const updated = await db.users.update({
+      where: { user_id },
+      data: { is_active: body.is_active },
+      select: userSelect,
+    });
+
+    await audit(
+      req.user!.user_id,
+      req.user!.role,
+      body.is_active ? 'user_activated' : 'user_deactivated',
+      'users',
+      updated.user_id,
+      {
+        email: updated.email,
+        badge_no: updated.badge_no,
+        role: updated.role,
+        previous_is_active: existing.is_active,
+        is_active: updated.is_active,
+      }
+    );
+
+    res.json(updated);
   } catch (err) {
     next(err);
   }
@@ -145,6 +201,14 @@ router.patch('/:user_id', allow('admin'), async (req, res, next) => {
     const user_id = z.string().uuid('Invalid user_id').parse(req.params.user_id);
     const body = patchUserSchema.parse(req.body);
 
+    if (user_id === req.user!.user_id && body.is_active === false) {
+      throw new HttpError(
+        400,
+        'SELF_DEACTIVATION',
+        'You cannot deactivate your own currently logged-in admin account.'
+      );
+    }
+
     const existing = await db.users.findUnique({ where: { user_id } });
     if (!existing) {
       throw new HttpError(404, 'NOT_FOUND', 'User not found');
@@ -152,6 +216,7 @@ router.patch('/:user_id', allow('admin'), async (req, res, next) => {
 
     const data: Record<string, unknown> = {};
     if (body.full_name !== undefined) data.full_name = body.full_name;
+    if (body.email !== undefined) data.email = body.email;
     if (body.badge_no !== undefined) data.badge_no = normaliseBadge(body.badge_no);
     if (body.rank !== undefined) data.rank = body.rank || null;
     if (body.phone !== undefined) data.phone = body.phone || null;
@@ -168,7 +233,14 @@ router.patch('/:user_id', allow('admin'), async (req, res, next) => {
       select: userSelect,
     });
 
-    await audit(req.user!.user_id, req.user!.role, 'user_updated', 'users', updated.user_id, {
+    const actionType =
+      body.is_active !== undefined && Object.keys(data).length === 1
+        ? body.is_active
+          ? 'user_activated'
+          : 'user_deactivated'
+        : 'user_updated';
+
+    await audit(req.user!.user_id, req.user!.role, actionType, 'users', updated.user_id, {
       fields: Object.keys(data).filter((k) => k !== 'password_hash'),
       ...(body.is_active !== undefined ? { is_active: body.is_active } : {}),
     });

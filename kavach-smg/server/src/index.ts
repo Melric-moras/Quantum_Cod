@@ -9,5 +9,5 @@ initSocket(server);
 startInactivePoller();
 
 server.listen(env.PORT, () => {
-  console.log(`KAVACH-SMG server listening on port ${env.PORT}`);
+  console.log(`CheckMitra server listening on port ${env.PORT}`);
 });

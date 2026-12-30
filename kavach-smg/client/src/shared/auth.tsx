@@ -3,13 +3,14 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { api, setUnauthorizedHandler } from './api';
 import { connectSocket, disconnectSocket } from './socket';
 
-const TOKEN_KEY = 'kavach_token';
-const USER_KEY = 'kavach_user';
-const ASSIGNMENT_KEY = 'kavach_assignment';
+const TOKEN_KEY = 'checkmitra_token';
+const USER_KEY = 'checkmitra_user';
+const ASSIGNMENT_KEY = 'checkmitra_assignment';
 
 export interface AuthUser {
   user_id: string;
   full_name: string;
+  email?: string | null;
   role: Role;
   login_id: string;
 }
@@ -31,7 +32,7 @@ interface AuthContextValue {
   token: string | null;
   assignment: ActiveAssignment | null;
   setAssignment: (assignment: ActiveAssignment | null) => void;
-  login: (full_name: string, badge_no: string, password: string) => Promise<AuthUser>;
+  login: (email: string, password: string) => Promise<AuthUser>;
   logout: () => void;
   isAuthenticated: boolean;
   authNotice: string | null;
@@ -77,8 +78,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    setUnauthorizedHandler(() => {
-      clearSession('Your session expired or was invalidated. Please sign in again.');
+    setUnauthorizedHandler((notice) => {
+      clearSession(notice ?? 'Your session expired or was invalidated. Please sign in again.');
     });
     return () => setUnauthorizedHandler(null);
   }, [clearSession]);
@@ -100,10 +101,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAssignmentState(next);
   }, []);
 
-  const login = useCallback(async (full_name: string, badge_no: string, password: string) => {
-    const data = await api.post<{ token: string; user: AuthUser }>('/api/login', {
-      full_name,
-      badge_no,
+  const login = useCallback(async (email: string, password: string) => {
+    const data = await api.post<{ token: string; user: AuthUser }>('/api/auth/login', {
+      email: email.trim().toLowerCase(),
       password,
     });
     sessionStorage.setItem(TOKEN_KEY, data.token);

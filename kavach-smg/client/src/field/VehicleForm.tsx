@@ -217,7 +217,7 @@ export function VehicleForm() {
   // Voice mode (off by default, preference persisted in localStorage; transcripts NEVER stored)
   const [voiceMode, setVoiceMode] = useState<boolean>(() => {
     try {
-      return typeof localStorage !== 'undefined' && localStorage.getItem('kavach_voice_mode') === 'true';
+      return typeof localStorage !== 'undefined' && localStorage.getItem('checkmitra_voice_mode') === 'true';
     } catch {
       return false;
     }
@@ -232,7 +232,7 @@ export function VehicleForm() {
     setVoiceMode((prev) => {
       const next = !prev;
       try {
-        localStorage.setItem('kavach_voice_mode', String(next));
+        localStorage.setItem('checkmitra_voice_mode', String(next));
       } catch {
         // Ignore storage restrictions
       }

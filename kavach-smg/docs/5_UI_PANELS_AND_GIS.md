@@ -50,7 +50,7 @@ Live: seizure:new shows a toast and refetches; inactive, active and visit events
 4. Receipt: case_no or inspection_id, IST time, post, vehicle_no, result, reason, items, QR of the inspection_id, print button. No ID numbers.
 5. MyRecords, Inbox for messages and lookouts (mark seen), extras/TipModal (small "Report privately" link; disabled offline).
 
-Offline queue (idb database kavach, store queue, key client_ref):
+Offline queue (idb database checkmitra, store queue, key client_ref):
 `{client_ref, user_id, body: InspectionBody, photo?: Blob, photo_fields?: EvidenceFields, photo_id?, status: 'pending'|'failed', error?}`
 
 - On save with no network: client_ref = crypto.randomUUID(), device_time = now, is_offline = true.

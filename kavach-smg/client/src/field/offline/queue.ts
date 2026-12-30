@@ -1,7 +1,7 @@
 import type { EvidenceFields, InspectionBody } from '@shared/types';
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 
-const DB_NAME = 'kavach';
+const DB_NAME = 'checkmitra';
 const DB_VERSION = 1;
 const STORE_NAME = 'queue';
 
@@ -23,19 +23,19 @@ export interface QueuedInspection {
   error?: string;
 }
 
-interface KavachDb extends DBSchema {
+interface CheckMitraDb extends DBSchema {
   queue: {
     key: string;
     value: QueuedInspection;
   };
 }
 
-let dbPromise: Promise<IDBPDatabase<KavachDb>> | null = null;
+let dbPromise: Promise<IDBPDatabase<CheckMitraDb>> | null = null;
 const listeners = new Set<() => void>();
 
-function getDb(): Promise<IDBPDatabase<KavachDb>> {
+function getDb(): Promise<IDBPDatabase<CheckMitraDb>> {
   if (!dbPromise) {
-    dbPromise = openDB<KavachDb>(DB_NAME, DB_VERSION, {
+    dbPromise = openDB<CheckMitraDb>(DB_NAME, DB_VERSION, {
       upgrade(db) {
         if (!db.objectStoreNames.contains(STORE_NAME)) {
           db.createObjectStore(STORE_NAME, { keyPath: 'client_ref' });

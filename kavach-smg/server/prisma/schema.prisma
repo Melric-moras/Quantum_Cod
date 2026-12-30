@@ -96,6 +96,7 @@ enum AlertType {
 model users {
   user_id       String          @id @default(uuid())
   full_name     String
+  email         String?         @unique
   badge_no      String?
   rank          String?
   role          Role

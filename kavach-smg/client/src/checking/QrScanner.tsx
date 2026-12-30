@@ -10,7 +10,7 @@ import { ApiError, api } from '../shared/api';
 import { formatIST } from '../shared/formatIST';
 import { GpsCheck, getCurrentPosition, type GpsCoords } from './GpsCheck';
 
-const READER_ELEMENT_ID = 'kavach-qr-reader';
+const READER_ELEMENT_ID = 'checkmitra-qr-reader';
 
 interface VisitResponse {
   visit_id: string;

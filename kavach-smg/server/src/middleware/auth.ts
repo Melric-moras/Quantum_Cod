@@ -33,8 +33,17 @@ export const allow = (...roles: Role[]): RequestHandler => async (req, res, next
       return;
     }
     const user = await db.users.findUnique({ where: { user_id: decoded.user_id } });
-    if (!user?.is_active) {
-      res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'User is inactive or missing' } });
+    if (!user) {
+      res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'User not found' } });
+      return;
+    }
+    if (!user.is_active) {
+      res.status(403).json({
+        error: {
+          code: 'ACCOUNT_DEACTIVATED',
+          message: 'Account is deactivated. Contact District Command Admin.',
+        },
+      });
       return;
     }
     if (!roles.includes(user.role)) {

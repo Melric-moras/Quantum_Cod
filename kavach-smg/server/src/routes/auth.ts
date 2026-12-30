@@ -1,56 +1,46 @@
 import bcrypt from 'bcryptjs';
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { db } from '../db';
 import { env } from '../env';
 import { HttpError } from '../middleware/error';
 
-// Mounted at /api in app.ts (POST /api/login)
+// Mounted at /api in app.ts (POST /api/auth/login and alias POST /api/login)
 const router = Router();
 
 const loginSchema = z
   .object({
-    full_name: z.string().trim().min(1, 'full_name is required'),
-    badge_no: z.string().trim().min(1).optional(),
-    login_id: z.string().trim().min(1).optional(),
+    email: z.string().trim().toLowerCase().email('Enter a valid official email address'),
     password: z.string().min(1, 'password is required'),
   })
-  .strict()
-  .refine((d) => Boolean(d.badge_no || d.login_id), {
-    message: 'badge_no is required',
-    path: ['badge_no'],
-  });
+  .strict();
 
-router.post('/login', async (req, res, next) => {
+const handleLogin: RequestHandler = async (req, res, next) => {
   try {
     const body = loginSchema.parse(req.body);
-    const rawId = (body.badge_no ?? body.login_id ?? '').trim();
-    const compactId = rawId.replace(/\s+/g, '');
 
     const user = await db.users.findFirst({
       where: {
-        is_active: true,
-        OR: [
-          { badge_no: { equals: rawId, mode: 'insensitive' } },
-          { badge_no: { equals: compactId, mode: 'insensitive' } },
-          { login_id: { equals: rawId, mode: 'insensitive' } },
-          { login_id: { equals: compactId, mode: 'insensitive' } },
-        ],
+        email: { equals: body.email, mode: 'insensitive' },
       },
     });
 
-    if (!user || !user.is_active) {
-      throw new HttpError(401, 'INVALID_CREDENTIALS', 'Invalid credentials');
-    }
-
-    if (user.full_name.trim().toLowerCase() !== body.full_name.trim().toLowerCase()) {
-      throw new HttpError(401, 'INVALID_CREDENTIALS', 'Invalid credentials');
+    if (!user) {
+      throw new HttpError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
     }
 
     const passwordOk = await bcrypt.compare(body.password, user.password_hash);
     if (!passwordOk) {
-      throw new HttpError(401, 'INVALID_CREDENTIALS', 'Invalid credentials');
+      throw new HttpError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
+    }
+
+    if (!user.is_active) {
+      throw new HttpError(
+        403,
+        'ACCOUNT_DEACTIVATED',
+        'Account is deactivated. Contact District Command Admin.'
+      );
     }
 
     const token = jwt.sign({ user_id: user.user_id }, env.JWT_SECRET, {
@@ -63,6 +53,7 @@ router.post('/login', async (req, res, next) => {
       user: {
         user_id: user.user_id,
         full_name: user.full_name,
+        email: user.email,
         role: user.role,
         login_id: user.login_id,
       },
@@ -70,6 +61,9 @@ router.post('/login', async (req, res, next) => {
   } catch (err) {
     next(err);
   }
-});
+};
+
+router.post('/auth/login', handleLogin);
+router.post('/login', handleLogin);
 
 export default router;

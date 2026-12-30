@@ -44,7 +44,7 @@ export function AdminRoutes() {
               <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
                 Shivamogga District · Command Centre
               </p>
-              <h1 className="text-sm font-bold tracking-tight text-white">KAVACH-SMG</h1>
+              <h1 className="text-sm font-bold tracking-tight text-white">CheckMitra</h1>
             </div>
           </div>
 
